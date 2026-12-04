@@ -12,16 +12,20 @@ import {
   addQueueItemAction, reviewQueueAction, updateRatesAction,
 } from "@/app/admin/actions";
 import { markMessageReadAction } from "@/app/admin/actions";
-import { requireAdmin } from "@/lib/server/adminAuth";
+import { isAdmin, requireAdmin } from "@/lib/server/adminAuth";
 
 // The admin dashboard reads/writes versioned JSON on disk and must never run
 // during build. Re-rendered per request.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Admin — All Nepali Tools",
-  robots: { index: false, follow: false },
-};
+// Don't reveal that this page exists: strangers get the same title as any 404.
+export async function generateMetadata(): Promise<Metadata> {
+  const owner = await isAdmin();
+  return {
+    title: owner ? "Admin — All Nepali Tools" : "Page not found (404)",
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function AdminPage() {
   // Owner only: everyone else gets a 404.
