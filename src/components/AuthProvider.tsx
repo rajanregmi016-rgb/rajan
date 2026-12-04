@@ -31,6 +31,14 @@ async function syncFavorites(user: User) {
   }
 }
 
+/** Mirror the session's access token into a cookie so server-rendered pages (the owner-only /admin) can check who is signed in. */
+function syncSessionCookie(session: Session | null) {
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = session?.access_token
+    ? `anl-at=${session.access_token}; Path=/; Max-Age=${60 * 60 * 24 * 7}; SameSite=Lax${secure}`
+    : `anl-at=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+}
+
 /** Tell the server about this session once; it emails a sign-in alert for new sessions. */
 function reportLogin(session: Session | null) {
   if (!session?.access_token) return;
@@ -55,11 +63,13 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
       return;
     }
     sb.auth.getSession().then(({ data }) => {
+      syncSessionCookie(data.session);
       setState({ user: data.session?.user ?? null, session: data.session, ready: true, enabled: true });
       if (data.session?.user) syncFavorites(data.session.user).catch(() => {});
       reportLogin(data.session);
     });
     const { data: sub } = sb.auth.onAuthStateChange((event, session) => {
+      syncSessionCookie(session);
       setState({ user: session?.user ?? null, session, ready: true, enabled: true });
       if (event === "SIGNED_IN" && session?.user) {
         syncFavorites(session.user).catch(() => {});
