@@ -11,7 +11,8 @@ import { formatNpNumber } from "@/lib/nepali";
 import {
   addQueueItemAction, reviewQueueAction, updateRatesAction,
 } from "@/app/admin/actions";
-import { markMessageReadAction } from "@/app/contact/actions";
+import { markMessageReadAction } from "@/app/admin/actions";
+import { requireAdmin } from "@/lib/server/adminAuth";
 
 // The admin dashboard reads/writes versioned JSON on disk and must never run
 // during build. Re-rendered per request.
@@ -23,6 +24,8 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminPage() {
+  // Owner only: everyone else gets a 404.
+  await requireAdmin();
   const rates = getRates();
   const admin = getAdminStateSafe();
   const contactMessages = admin.contactMessages ?? [];

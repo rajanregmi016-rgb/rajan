@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { getRates, writeRates } from "@/lib/rates";
 import { writeAdminState } from "@/lib/adminStore";
 import type { RatesData } from "@/lib/rates";
+import { requireAdmin } from "@/lib/server/adminAuth";
 
 export async function updateRatesAction(formData: FormData): Promise<void> {
+  await requireAdmin();
   const num = (k: string) => Number(String(formData.get(k) ?? "0").replace(/[,\s]/g, "")) || 0;
   const current = getRates();
   const next: RatesData = {
@@ -39,6 +41,7 @@ export async function updateRatesAction(formData: FormData): Promise<void> {
 }
 
 export async function reviewQueueAction(formData: FormData): Promise<void> {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const decision = String(formData.get("decision") ?? "");
   writeAdminState((s) => ({
@@ -54,6 +57,7 @@ export async function reviewQueueAction(formData: FormData): Promise<void> {
 }
 
 export async function addQueueItemAction(formData: FormData): Promise<void> {
+  await requireAdmin();
   const text = String(formData.get("text") ?? "").trim();
   if (!text) return;
   const toolSlug = String(formData.get("toolSlug") ?? "").trim();
@@ -74,6 +78,18 @@ export async function addQueueItemAction(formData: FormData): Promise<void> {
         ...s.seoEngine.contentQueue,
       ],
     },
+  }));
+  revalidatePath("/admin");
+}
+
+export async function markMessageReadAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  writeAdminState((s) => ({
+    ...s,
+    contactMessages: (s.contactMessages ?? []).map((m) =>
+      m.id === id ? { ...m, status: "read" as const } : m
+    ),
   }));
   revalidatePath("/admin");
 }
