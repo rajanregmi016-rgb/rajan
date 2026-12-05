@@ -6,9 +6,9 @@ import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
 import ToolsDirectory, { type DirGroup } from "./ToolsDirectory";
 
 export const metadata: Metadata = {
-  title: "All Nepali Tools — Complete List (सबै टुल्स)",
+  title: { absolute: "All Nepali Tools — Complete List of Free Tools (सबै टुल्स)" },
   description:
-    "Every free tool on All Nepali Tools in one list: BS/AD date converters, Nepali calendar, gold price, USD to NPR, EMI, income tax, VAT, SEE GPA, Preeti to Unicode, land units and more.",
+    "Every free tool on All Nepali Tools in one list: BS/AD date converters, Nepali calendar, gold price, USD to NPR, EMI, income tax, VAT, SEE GPA and more.",
   alternates: { canonical: absoluteUrl("/tools") },
 };
 

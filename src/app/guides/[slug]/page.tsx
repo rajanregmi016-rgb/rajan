@@ -5,6 +5,8 @@ import PageHero from "@/components/PageHero";
 import { AdSlot } from "@/components/Analytics";
 import { GUIDES_LIST } from "@/data/guides";
 import { absoluteUrl } from "@/config/site";
+import { pageTitle } from "@/lib/seo";
+import { GUIDE_SEO } from "@/data/seoOverrides";
 
 interface Params { params: { slug: string } }
 
@@ -16,11 +18,14 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const g = GUIDES_LIST.find((x) => x.slug === params.slug);
   if (!g) return {};
+  const seo = GUIDE_SEO[g.slug] ?? {};
+  const title = seo.title ?? g.title;
+  const description = seo.description ?? g.description;
   return {
-    title: g.title,
-    description: g.description,
+    title: pageTitle(title),
+    description,
     alternates: { canonical: absoluteUrl(`/guides/${g.slug}`) },
-    openGraph: { type: "article", title: g.title, description: g.description, url: absoluteUrl(`/guides/${g.slug}`), modifiedTime: g.updated, images: [absoluteUrl("/opengraph-image")] },
+    openGraph: { type: "article", title, description, url: absoluteUrl(`/guides/${g.slug}`), modifiedTime: g.updated, images: [absoluteUrl("/opengraph-image")] },
   };
 }
 
@@ -51,6 +56,7 @@ const ARTICLE_SCHEMA = (slug: string, title: string, description: string, update
 export default function GuidePage({ params }: Params) {
   const g = GUIDES_LIST.find((x) => x.slug === params.slug);
   if (!g) notFound();
+  const others = GUIDES_LIST.filter((x) => x.slug !== g.slug);
   return (
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ARTICLE_SCHEMA(g.slug, g.title, g.description, g.updated)) }} />
@@ -73,6 +79,19 @@ export default function GuidePage({ params }: Params) {
                 </li>
               ))}
             </ul>
+          </nav>
+        )}
+        {others.length > 0 && (
+          <nav className="mt-6 max-w-3xl rounded-2xl border border-ink-200 bg-white p-5 dark:border-ink-800 dark:bg-ink-900" aria-label="More guides">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-ink-500">More guides</h2>
+            <ul className="mt-3 space-y-2">
+              {others.map((o) => (
+                <li key={o.slug}>
+                  <Link href={`/guides/${o.slug}`} className="text-[15px] font-semibold text-brand-700 hover:underline dark:text-brand-300">{o.title}</Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/guides" className="mt-4 inline-block text-sm font-medium text-ink-600 underline dark:text-ink-300">All guides</Link>
           </nav>
         )}
       </div>

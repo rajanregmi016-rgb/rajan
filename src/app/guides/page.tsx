@@ -8,7 +8,7 @@ import { absoluteUrl } from "@/config/site";
 export const metadata: Metadata = {
   title: "Guides & Tutorials for Nepal",
   description:
-    "Original, plain-language guides for Nepal: SEE GPA system, BS to AD conversion, buying gold in Nepal, and more — written and updated by the All Nepali Tools team.",
+    "Plain-language guides for Nepal: the SEE GPA system, how BS to AD conversion works, buying gold in Nepal and more, written by the All Nepali Tools team.",
   alternates: { canonical: absoluteUrl("/guides") },
 };
 
