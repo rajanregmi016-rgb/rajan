@@ -134,6 +134,29 @@ export const TOOL_SEO: Record<string, SeoOverride> = {
   "bonus-right-share-price-calculator": {
     description: "Calculate the adjusted market price of a NEPSE share after book closure for a bonus share, a right share or both. Free, with the formula shown step by step.",
   },
+
+  // Tools added in the "10 new tools" update (used once those tools are live).
+  "share-calculator-nepal": {
+    title: "Share Calculator Nepal — NEPSE Commission & CGT",
+    description: "Work out the real cost of buying NEPSE shares and what you take home when you sell: broker commission, SEBON fee, DP charge and capital gains tax.",
+  },
+  "ssf-calculator-nepal": { title: "SSF Calculator Nepal — 31% Social Security Fund" },
+  "tds-calculator-nepal": { title: "TDS Calculator Nepal 2083/84 — Rent, Service, Interest" },
+  "flat-to-reducing-interest-rate-calculator": {
+    title: "Flat vs Reducing Interest Rate Calculator",
+    description: "Convert a flat interest rate to its real reducing-balance rate, or back, and see the EMI and total interest. Avoid costly flat-rate vehicle loans.",
+  },
+  "percentage-change-calculator": {
+    title: "Percentage Change Calculator — Increase or Decrease",
+    description: "Find the percentage increase or decrease from an old value to a new one, plus the difference. Works for prices, marks, salaries and shares.",
+  },
+  "ideal-weight-calculator": { title: "Ideal Weight Calculator — Healthy Weight for Height" },
+  "period-ovulation-calculator": { title: "Period & Ovulation Calculator in Nepali Date (BS)" },
+  "land-price-calculator-nepal": {
+    title: "Land Price Calculator Nepal — Ropani, Aana, Kattha",
+    description: "Work out the total price of land in Nepal from the rate per aana or kattha. Enter ropani-aana or bigha-kattha and get the price, area and rate per sq ft.",
+  },
+  "fraction-calculator": { title: "Fraction Calculator — Add, Subtract, Multiply, Divide" },
 };
 
 export const NE_SEO: Record<string, SeoOverride> = {
