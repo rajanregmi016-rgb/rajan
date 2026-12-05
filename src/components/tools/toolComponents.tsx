@@ -64,7 +64,7 @@ export const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolProps>> = {
 const DATE_DEPENDENT = new Set([
   "bs2ad", "ad2bs", "calendar", "age", "dateDiff", "time",
   "f:today", "f:lokSewaAge", "f:fiscalYear", "f:monthDays", "f:addDays", "f:dayFinder",
-  "f:countdown", "f:retirement", "f:dueDate", "f:lpg",
+  "f:countdown", "f:retirement", "f:dueDate", "f:lpg", "f:periodOvulation",
 ]);
 
 /** Resolve a tool's component; "f:<id>" keys render the shared calculator engine. */
