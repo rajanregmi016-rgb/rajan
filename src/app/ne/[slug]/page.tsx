@@ -8,9 +8,10 @@ import { getTool } from "@/lib/tools";
 import { getForex } from "@/lib/rates";
 import { getLiveRates } from "@/lib/server/marketData";
 import { getToolComponent } from "@/components/tools/toolComponents";
-import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd, breadcrumbJsonLd, pageTitle } from "@/lib/seo";
 import { absoluteUrl } from "@/config/site";
 import { NE_PAGES, getNePage } from "@/data/ne";
+import { NE_SEO } from "@/data/seoOverrides";
 
 type P = { params: { slug: string } };
 
@@ -23,14 +24,15 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const ne = getNePage(params.slug);
   if (!ne) return {};
+  const seo = NE_SEO[ne.slug] ?? {};
   return {
-    title: ne.title,
-    description: ne.description,
+    title: pageTitle(seo.title ?? ne.title),
+    description: seo.description ?? ne.description,
     alternates: {
       canonical: absoluteUrl(`/ne/${ne.slug}`),
-      languages: { en: absoluteUrl(`/${ne.slug}`), ne: absoluteUrl(`/ne/${ne.slug}`) },
+      languages: { en: absoluteUrl(`/${ne.slug}`), ne: absoluteUrl(`/ne/${ne.slug}`), "x-default": absoluteUrl(`/${ne.slug}`) },
     },
-    openGraph: { title: ne.title, description: ne.description, url: absoluteUrl(`/ne/${ne.slug}`), locale: "ne_NP", type: "website" },
+    openGraph: { title: seo.title ?? ne.title, description: seo.description ?? ne.description, url: absoluteUrl(`/ne/${ne.slug}`), locale: "ne_NP", type: "website" },
   };
 }
 

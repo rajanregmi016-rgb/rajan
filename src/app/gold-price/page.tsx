@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import SeeAlso from "@/components/SeeAlso";
 import RateChart from "@/components/charts/RateChart";
 import { absoluteUrl } from "@/config/site";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
@@ -10,7 +11,7 @@ import { bsDate, getGoldHistory, longDate, shortDate } from "@/lib/server/histor
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Gold Price History in Nepal — Daily FENEGOSIDA Rates",
+  title: { absolute: "Gold Price History in Nepal — Daily FENEGOSIDA Rates" },
   description: "Gold and silver price in Nepal for every day we have recorded, with a chart of fine gold per tola. Daily rates from FENEGOSIDA.",
   alternates: { canonical: absoluteUrl("/gold-price") },
 };
@@ -62,6 +63,16 @@ export default async function GoldHistoryPage() {
             <p className="mt-3 text-ink-600 dark:text-ink-300">We started recording the daily rate automatically in November 2026. Each day&apos;s rate will be listed here as it is published.</p>
           )}
         </section>
+        <SeeAlso
+          className="mt-10"
+          title="Related tools and guides"
+          links={[
+            { href: "/gold-price-in-nepal", label: "Gold price in Nepal today", note: "Value calculator by tola, gram and lal" },
+            { href: "/tola-to-gram-converter", label: "Tola to gram converter", note: "Convert gold weights" },
+            { href: "/guides/buy-gold-nepal-checklist", label: "Buying gold in Nepal: checklist", note: "Guide" },
+            { href: "/widgets", label: "Free gold price widget", note: "Show today's rate on your website" },
+          ]}
+        />
       </div>
     </div>
   );

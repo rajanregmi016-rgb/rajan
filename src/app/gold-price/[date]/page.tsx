@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/PageHero";
 import { absoluteUrl } from "@/config/site";
-import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd, breadcrumbJsonLd, pageTitle } from "@/lib/seo";
 import { DATE_RE, bsDate, getGoldHistory, longDate } from "@/lib/server/history";
 
 export const revalidate = 3600;
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!data) return {};
   const d = longDate(params.date).replace(/^\w+, /, "");
   return {
-    title: `Gold Price in Nepal on ${d} (${bsDate(params.date)})`,
+    title: pageTitle(`Gold Price in Nepal on ${d} (${bsDate(params.date)})`),
     description: `Fine gold was ${rs(data.day.fineTola)} per tola in Nepal on ${longDate(params.date)}${data.day.silverTola ? `, silver ${rs(data.day.silverTola)} per tola` : ""}. FENEGOSIDA daily rate with change from the day before.`,
     alternates: { canonical: absoluteUrl(`/gold-price/${params.date}`) },
   };

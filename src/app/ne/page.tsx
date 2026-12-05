@@ -5,9 +5,9 @@ import { absoluteUrl } from "@/config/site";
 import { NE_PAGES } from "@/data/ne";
 
 export const metadata: Metadata = {
-  title: "नेपाली उपकरणहरू — मिति, सुनको भाउ, डलर, कर र अरू",
+  title: { absolute: "नेपाली टुल्स — मिति, सुनको भाउ, डलर, कर र अरू" },
   description: "सबै नेपाली टुल्स नेपाली भाषामा: आजको मिति, मिति परिवर्तन, सुनको भाउ, डलरको भाउ, आयकर, ईएमआई, प्रीति युनिकोड र जग्गा नाप।",
-  alternates: { canonical: absoluteUrl("/ne"), languages: { en: absoluteUrl("/tools"), ne: absoluteUrl("/ne") } },
+  alternates: { canonical: absoluteUrl("/ne") },
 };
 
 export default function NeIndex() {
