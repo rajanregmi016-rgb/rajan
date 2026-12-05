@@ -12,13 +12,12 @@ export const MONEY_CONFIGS: Configs = {
       { k: "basic", type: "num", label: "Monthly basic salary", def: "35000", suffix: "Rs" },
       { k: "fund", type: "select", label: "Retirement scheme", def: "ssf", options: [["ssf", "SSF (11% from you, 20% employer)"], ["pf", "Provident fund (10% from you)"], ["none", "None"]] },
       { k: "cit", type: "num", label: "Monthly CIT you deposit", def: "0", suffix: "Rs" },
-      { k: "status", type: "select", label: "Tax status", def: "unmarried", options: [["unmarried", "Single (individual)"], ["married", "Married (couple)"]] },
       { k: "woman", type: "select", label: "Woman with salary income only?", def: "no", options: [["no", "No"], ["yes", "Yes (10% tax rebate)"]] },
     ],
     compute: (v, rates) => {
       const gross = n(v.gross), basic = n(v.basic) || 0, cit = n(v.cit) || 0;
       if (!(gross > 0)) return { error: "Enter your monthly gross salary." };
-      const slabs = rates?.tax?.slabs?.[v.status as "married" | "unmarried"] ?? DEFAULT_SLABS[v.status as "married" | "unmarried"];
+      const slabs = rates?.tax?.slabs?.unmarried ?? DEFAULT_SLABS.unmarried;
       const yearly = gross * 12;
       const own = v.fund === "ssf" ? basic * 0.11 : v.fund === "pf" ? basic * 0.1 : 0;
       const employer = v.fund === "ssf" ? basic * 0.2 : v.fund === "pf" ? basic * 0.1 : 0;
@@ -55,7 +54,6 @@ export const MONEY_CONFIGS: Configs = {
   "x-taxSaving": {
     fields: [
       { k: "income", type: "num", label: "Yearly salary income", def: "1200000", suffix: "Rs" },
-      { k: "status", type: "select", label: "Tax status", def: "unmarried", options: [["unmarried", "Single (individual)"], ["married", "Married (couple)"]] },
       { k: "retire", type: "num", label: "Yearly PF + SSF + CIT", def: "100000", suffix: "Rs", hint: "Yours and employer's share together." },
       { k: "life", type: "num", label: "Life insurance premium paid", def: "25000", suffix: "Rs / year" },
       { k: "health", type: "num", label: "Health insurance premium paid", def: "10000", suffix: "Rs / year" },
@@ -64,7 +62,7 @@ export const MONEY_CONFIGS: Configs = {
     compute: (v, rates) => {
       const inc = n(v.income);
       if (!(inc > 0)) return { error: "Enter your yearly income." };
-      const slabs = rates?.tax?.slabs?.[v.status as "married" | "unmarried"] ?? DEFAULT_SLABS[v.status as "married" | "unmarried"];
+      const slabs = rates?.tax?.slabs?.unmarried ?? DEFAULT_SLABS.unmarried;
       const retire = Math.min(n(v.retire) || 0, inc / 3, RETIRE_CAP);
       const after = inc - retire;
       const life = Math.min(n(v.life) || 0, 40000);
@@ -98,7 +96,7 @@ export const MONEY_CONFIGS: Configs = {
       { k: "m", type: "num", label: "Monthly CIT deposit", def: "5000", suffix: "Rs" },
       { k: "r", type: "num", label: "Expected yearly return", def: "8", suffix: "%" },
       { k: "y", type: "num", label: "Years until you withdraw", def: "20", suffix: "years" },
-      { k: "slab", type: "select", label: "Your highest tax slab", def: "0.2", options: [["0.01", "1%"], ["0.1", "10%"], ["0.2", "20%"], ["0.3", "30%"], ["0.36", "36%"]] },
+      { k: "slab", type: "select", label: "Your highest tax slab", def: "0.2", options: [["0.01", "1%"], ["0.1", "10%"], ["0.2", "20%"], ["0.27", "27%"], ["0.29", "29%"]] },
     ],
     compute: (v) => {
       const m = n(v.m), r = n(v.r) / 1200, y = n(v.y);

@@ -23,18 +23,18 @@ export const BATCH_MORE_MONEY_TOOLS: Tool[] = [
     content: {
       intro: [
         "Your offer letter shows a **gross salary**, but what reaches your bank account is smaller. Your **SSF or provident fund share**, any **CIT** you deposit and the **income tax deducted at source (TDS)** all come out first.",
-        "Enter your gross and basic salary to see your **monthly take-home pay**, the tax cut each month and what your employer saves for you on top. The calculator uses the current Nepal tax slabs and the retirement deduction limit of one-third of income or Rs 5 lakh.",
+        "Enter your gross and basic salary to see your **monthly take-home pay**, the tax cut each month and what your employer saves for you on top. The calculator uses the FY 2083/84 tax slabs (one table for everyone: 1% up to Rs 10 lakh, then 10%, 20%, 27% and 29%) and the retirement deduction limit of one-third of income or Rs 5 lakh.",
       ],
       steps: [
         "Enter your **monthly gross salary** and your **basic salary** from your pay slip.",
         "Choose **SSF**, **provident fund** or none, and add any **CIT** you deposit.",
-        "Pick **single or married**, and whether the 10% women's rebate applies.",
+        "Choose whether the **10% women's rebate** applies.",
         "Read your take-home pay and the breakdown table.",
       ],
       faqs: [
         { q: "Why is my take-home lower than my gross salary?", a: "Your share of SSF (11% of basic) or PF (10% of basic), any CIT and monthly income tax are deducted before your salary is paid." },
         { q: "Do SSF members pay less tax?", a: "Yes. SSF contributors don't pay the 1% social security tax on the first slab, and contributions are deducted from taxable income within the legal limit." },
-        { q: "Who gets the 10% women's tax rebate?", a: "A resident woman whose only income is from employment gets a 10% rebate on her income tax. It doesn't apply to couples who choose joint (married) assessment." },
+        { q: "Who gets the 10% women's tax rebate?", a: "A resident woman whose only income is from employment gets a 10% rebate on her income tax." },
       ],
     },
   }),
@@ -55,7 +55,7 @@ export const BATCH_MORE_MONEY_TOOLS: Tool[] = [
         "This calculator applies each limit for you and shows the tax before and after deductions, so you can decide whether an extra CIT deposit or insurance policy is worth it before the fiscal year ends in Ashadh.",
       ],
       steps: [
-        "Enter your **yearly salary** and your tax status.",
+        "Enter your **yearly salary**.",
         "Add your yearly **PF, SSF and CIT** (both your and your employer's share).",
         "Add the **insurance premiums** you pay each year.",
         "Compare the tax with and without deductions.",

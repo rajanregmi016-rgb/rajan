@@ -45,17 +45,15 @@ export function slabTax(income: number, slabs: Array<{ upto: number; rate: numbe
   return { tax, rows };
 }
 
-/** Fallback FY 2083/84 slabs if rates are not passed in. */
-export const DEFAULT_SLABS = {
-  unmarried: [
-    { upto: 600000, rate: 0.01 }, { upto: 850000, rate: 0.1 }, { upto: 1300000, rate: 0.2 },
-    { upto: 3000000, rate: 0.3 }, { upto: 999999999, rate: 0.36 },
-  ],
-  married: [
-    { upto: 700000, rate: 0.01 }, { upto: 950000, rate: 0.1 }, { upto: 1400000, rate: 0.2 },
-    { upto: 3000000, rate: 0.3 }, { upto: 999999999, rate: 0.36 },
-  ],
-};
+/** Fallback FY 2083/84 slabs (one table for every resident individual) if rates are not passed in. */
+const SLABS_2083 = [
+  { upto: 1000000, rate: 0.01 }, { upto: 1500000, rate: 0.1 }, { upto: 2500000, rate: 0.2 },
+  { upto: 4000000, rate: 0.27 }, { upto: 999999999, rate: 0.29 },
+];
+export const DEFAULT_SLABS = { unmarried: SLABS_2083, married: SLABS_2083 };
+
+/** Local-noon copy of a date, so AD→BS conversion never slips a day across time zones. */
+export const noon = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
 
 /** Common currencies Nepali workers and families deal with. */
 export const FX_OPTIONS: Array<[string, string]> = [

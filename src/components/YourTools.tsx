@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useToolIndex } from "@/lib/toolIndexClient";
 import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { FAVS_EVENT, RecentTools } from "@/lib/userTools";
@@ -9,6 +10,7 @@ import { useAuth } from "@/components/AuthProvider";
 /** Returning visitors see their saved and recent tools first. Renders nothing for new visitors. */
 export default function YourTools() {
   const { user } = useAuth();
+  useToolIndex(); // re-render with proper names once the tool list loads
   const [items, setItems] = useState<{ slug: string; fav: boolean }[]>([]);
   useEffect(() => {
     const load = () => {

@@ -1,7 +1,10 @@
 import NepaliDate from "nepali-date-converter";
-import { bsToAd, adToBsLabel, adToBsNp, adLabel, todayAd, parseBs } from "@/components/tools/formulaEngine";
+import { bsToAd, adToBsLabel as bsLabel0, adToBsNp as bsNp0, adLabel, todayAd, parseBs } from "@/components/tools/formulaEngine";
+
+const adToBsLabel = (d: Date) => bsLabel0(noon(d));
+const adToBsNp = (d: Date) => bsNp0(noon(d));
 import { BS_MONTHS, BS_MONTHS_NP, WEEKDAYS_FULL_NP, toNpDigits, nepaliWords } from "@/lib/nepali";
-import { n, num, plural, DAY, type Configs } from "@/components/tools/more/helpers";
+import { n, num, plural, DAY, noon, type Configs } from "@/components/tools/more/helpers";
 
 const WEEK_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const days = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY);
@@ -14,7 +17,7 @@ function dim(y: number, m: number): number {
   }
   return 30;
 }
-function bsOf(dt: Date) { const nd = new NepaliDate(dt); return { y: nd.getYear(), m: nd.getMonth(), d: nd.getDate() }; }
+function bsOf(dt: Date) { const nd = new NepaliDate(noon(dt)); return { y: nd.getYear(), m: nd.getMonth(), d: nd.getDate() }; }
 /** BS date that is `years`/`months` after p (day clamped to month length). */
 function bsAdd(p: { y: number; m: number; d: number }, years: number, months = 0) {
   let y = p.y + years, m = p.m + months;
@@ -260,13 +263,13 @@ export const DATE_CONFIGS: Configs = {
         ["15 months", M(15), "MR 2, Typhoid (TCV)"],
       ];
       const nextRow = plan.find(([, d]) => d && d >= now);
-      const rows = plan.map(([age, d, vac]) => [age, d ? adToBsLabel(d) : "—", d ? short(d) : "—", vac, d ? (d < now ? "Due / done" : `In ${plural(days(now, d), "day")}`) : "—"]);
+      const rows = plan.map(([age, d, vac]) => [age, d ? `${adToBsLabel(d)} (${short(d)})` : "—", vac, d ? (d < now ? "Due / done" : `In ${plural(days(now, d), "day")}`) : "—"]);
       return {
         items: [
           { label: "Next vaccine visit", value: nextRow && nextRow[1] ? adToBsLabel(nextRow[1]) : "All routine doses are due", sub: nextRow ? `${nextRow[0]}: ${nextRow[2]}` : "Check the baby's vaccination card", emphasize: true },
           { label: "Baby's age", value: `${plural(Math.floor(days(b, now) / 7), "week")}`, sub: `${plural(days(b, now), "day")}` },
         ],
-        table: { head: ["Age", "Date (BS)", "Date (AD)", "Vaccines", "Status"], rows },
+        table: { head: ["Age", "Date (BS and AD)", "Vaccines", "Status"], rows },
         note: "Based on Nepal's National Immunization Programme schedule. Vaccines are free at government health posts and hospitals. If a dose is missed, go as soon as possible; there is no need to restart. Follow your health worker's advice.",
       };
     },
