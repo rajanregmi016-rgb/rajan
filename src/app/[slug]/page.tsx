@@ -4,19 +4,22 @@ import { notFound } from "next/navigation";
 import PageHero from "@/components/PageHero";
 import { ToolCard } from "@/components/ToolCard";
 import { AdSlot } from "@/components/Analytics";
-import { getTool, getCategory, allTools, toolsInCategory } from "@/lib/tools";
+import { getTool, getCategory, allTools } from "@/lib/tools";
 import { categoryMeta } from "@/lib/categoryMeta";
 import { ChevronRight } from "lucide-react";
 import { getForex } from "@/lib/rates";
 import ShareTool from "@/components/ShareTool";
 import { getLiveRates } from "@/lib/server/marketData";
 import { getToolComponent } from "@/components/tools/toolComponents";
-import { faqJsonLd, JsonLd, breadcrumbJsonLd, toolJsonLd } from "@/lib/seo";
+import { faqJsonLd, JsonLd, breadcrumbJsonLd, toolJsonLd, pageTitle } from "@/lib/seo";
 import { absoluteUrl } from "@/config/site";
 import ToolStructuredPage from "@/components/ToolStructuredPage";
 import { BsTodayChip } from "@/components/BsTodayChip";
 import { FavoriteButton } from "@/components/ThemeToggle";
 import { NE_SLUGS } from "@/data/ne";
+import { TOOL_SEO } from "@/data/seoOverrides";
+import SeeAlso from "@/components/SeeAlso";
+import { seeAlsoForTool, siblingsInCategory } from "@/lib/internalLinks";
 
 interface Params {
   params: { slug: string };
@@ -31,17 +34,18 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const tool = getTool(params.slug);
   if (!tool) return {};
+  const seo = TOOL_SEO[tool.slug] ?? {};
   return {
-    title: tool.title,
-    description: tool.description,
+    title: pageTitle(seo.title ?? tool.title),
+    description: seo.description ?? tool.description,
     keywords: tool.keywords,
     alternates: {
       canonical: absoluteUrl(`/${tool.slug}`),
-      ...(NE_SLUGS.has(tool.slug) ? { languages: { en: absoluteUrl(`/${tool.slug}`), ne: absoluteUrl(`/ne/${tool.slug}`) } } : {}),
+      ...(NE_SLUGS.has(tool.slug) ? { languages: { en: absoluteUrl(`/${tool.slug}`), ne: absoluteUrl(`/ne/${tool.slug}`), "x-default": absoluteUrl(`/${tool.slug}`) } } : {}),
     },
     openGraph: {
-      title: tool.title,
-      description: tool.description,
+      title: seo.title ?? tool.title,
+      description: seo.description ?? tool.description,
       url: absoluteUrl(`/${tool.slug}`),
       type: "website",
     },
@@ -72,7 +76,8 @@ export default async function ToolPage({ params }: Params) {
   const meta = categoryMeta(category.slug);
   const Icon = meta.icon;
   const related = tool.related.map((s) => getTool(s)!).filter(Boolean);
-  const more = toolsInCategory(category.slug).filter((t) => t.slug !== tool.slug && !tool.related.includes(t.slug)).slice(0, 4);
+  const more = siblingsInCategory(tool, tool.related, 5);
+  const seeAlso = seeAlsoForTool(tool);
 
   return (
     <article>
@@ -117,6 +122,8 @@ export default async function ToolPage({ params }: Params) {
           <AdSlot slot="tool" />
 
           <ToolStructuredPage tool={tool} />
+
+          <SeeAlso links={seeAlso} title="Related pages" className="mt-8" />
 
           {tool.sourceNote && (
             <p className="mt-8 rounded-2xl border border-amber-300/60 bg-amber-50/80 p-4 text-[13px] leading-6 text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">

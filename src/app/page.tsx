@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, BadgeCheck, CalendarDays, Search } from "lucide-react";
-import { absoluteUrl, SITE } from "@/config/site";
+import { absoluteUrl } from "@/config/site";
 import { allCategories, allTools, toolsInCategory } from "@/lib/tools";
 import { ToolCard } from "@/components/ToolCard";
 import { GlobalSearch } from "@/components/Header";
@@ -11,13 +11,24 @@ import { orgJsonLd, JsonLd } from "@/lib/seo";
 import { BsTodayChip } from "@/components/BsTodayChip";
 import { categoryMeta } from "@/lib/categoryMeta";
 
+const HOME_DESCRIPTION =
+  "Free tools for Nepal: BS to AD date converter, gold price today, USD to NPR, EMI, income tax and SEE GPA calculators, Preeti to Unicode and more.";
+
 export const metadata: Metadata = {
-  title: { absolute: "All Nepali Tools — Free Online Tools for Nepal | सबै नेपाली टुल्स" },
-  description: SITE.description,
+  title: { absolute: "All Nepali Tools — Free Tools for Nepal (सबै नेपाली टुल्स)" },
+  description: HOME_DESCRIPTION,
+  openGraph: { title: "All Nepali Tools — Free Tools for Nepal", description: HOME_DESCRIPTION, url: absoluteUrl("/"), type: "website" },
   alternates: { canonical: absoluteUrl("/") },
 };
 
 export const revalidate = 3600;
+
+const HUBS = [
+  { href: "/gold-price", label: "Gold price history in Nepal", text: "Daily FENEGOSIDA gold and silver rates with a chart." },
+  { href: "/exchange-rate", label: "NRB exchange rate history", text: "Official Nepal Rastra Bank rates for any past date." },
+  { href: "/guides", label: "Guides for Nepal", text: "Plain explainers on SEE grades, BS dates and buying gold." },
+  { href: "/ne", label: "नेपालीमा टुल्स", text: "Our most used tools, written in Nepali." },
+];
 
 export default function HomePage() {
   const tools = allTools();
@@ -93,6 +104,21 @@ export default function HomePage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {popular.slice(0, 6).map((t) => <ToolCard key={t.slug} tool={t} compact />)}
           </div>
+        </section>
+
+        {/* ───────── Rates, guides, Nepali ───────── */}
+        <section aria-labelledby="more-h" className="mt-16">
+          <SectionHead id="more-h" title="Rates, guides and more" titleNp="दर, गाइड र अरू" />
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {HUBS.map((h) => (
+              <li key={h.href}>
+                <Link href={h.href} className="card group flex h-full flex-col p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
+                  <span className="text-[15px] font-bold group-hover:text-brand-700 dark:group-hover:text-brand-300">{h.label}</span>
+                  <span className="mt-1 text-sm leading-6 text-ink-500">{h.text}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <AdSlot slot="home" />
