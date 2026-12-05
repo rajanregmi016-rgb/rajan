@@ -103,7 +103,7 @@ export const DATE_CONFIGS: Configs = {
 
   "x-workingDays": {
     fields: [
-      { k: "a", type: "bsdate", label: "From (BS)" },
+      { k: "a", type: "bsdate", label: "From (BS)", def: "2083-0-1" },
       { k: "b", type: "bsdate", label: "To (BS), including this day" },
       { k: "off", type: "select", label: "Weekly holiday", def: "sat", options: [["sat", "Saturday only"], ["satsun", "Saturday and Sunday"], ["none", "None (7-day week)"]] },
       { k: "hol", type: "num", label: "Public holidays on working days", def: "0", hint: "Count festivals and public holidays in this period that fall on working days." },

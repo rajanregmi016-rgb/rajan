@@ -555,7 +555,7 @@ export const BATCH_MORE_LEARN_TOOLS: Tool[] = [
     category: EDU,
     keywords: ["binary converter", "decimal to binary", "binary to decimal", "hex converter", "number system conversion", "बाइनरी"],
     componentKey: "f:x-base",
-    related: ["roman-numeral-converter", "square-root-calculator", "random-number-generator"],
+    related: ["roman-numeral-converter", "square-root-calculator", "unix-timestamp-converter"],
     content: {
       intro: [
         "Computers work in **binary (base 2)**. Programmers also use **octal (base 8)** and **hexadecimal (base 16)**. Number system conversion is part of the computer science course in Nepal.",
