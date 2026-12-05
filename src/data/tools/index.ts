@@ -9,6 +9,10 @@ import { EXTRA_TOOLS } from "@/data/tools/extra";
 import { BATCH_DATE_TOOLS } from "@/data/tools/batch-dates";
 import { BATCH_MONEY_TOOLS } from "@/data/tools/batch-money";
 import { BATCH_HOME_TOOLS } from "@/data/tools/batch-home";
+import { BATCH_MORE_MONEY_TOOLS } from "@/data/tools/batch-more-money";
+import { BATCH_MORE_LEARN_TOOLS } from "@/data/tools/batch-more-learn";
+import { BATCH_MORE_DATE_TOOLS } from "@/data/tools/batch-more-dates";
+import { BATCH_MORE_HOME_TOOLS } from "@/data/tools/batch-more-home";
 import { BATCH_NEW_TOOLS } from "@/data/tools/batch-new";
 
 export { CATEGORIES };
@@ -29,6 +33,10 @@ function buildTools(): Tool[] {
     ...BATCH_MONEY_TOOLS,
     ...BATCH_HOME_TOOLS,
     ...BATCH_NEW_TOOLS,
+    ...BATCH_MORE_MONEY_TOOLS,
+    ...BATCH_MORE_LEARN_TOOLS,
+    ...BATCH_MORE_DATE_TOOLS,
+    ...BATCH_MORE_HOME_TOOLS,
   ];
   const seen = new Set<string>();
   return groups.filter((t) => {

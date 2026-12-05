@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useToolIndex } from "@/lib/toolIndexClient";
 import { Moon, Star, Sun } from "lucide-react";
 import { RecentTools as R } from "@/lib/userTools";
 
@@ -48,6 +49,7 @@ export function FavoriteButton({ slug, onDark }: { slug: string; onDark?: boolea
 
 export function RecentlyOrFavorites({ className }: { className?: string }) {
   const [items, setItems] = useState<string[]>([]);
+  useToolIndex(); // re-render with proper names once the tool list loads
   const [favs, setFavs] = useState<string[]>([]);
   useEffect(() => {
     setItems(R.recent());
