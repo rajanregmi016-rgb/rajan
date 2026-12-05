@@ -16,6 +16,7 @@ import {
   TolaTool, WordCountTool, BillSplitTool, FuelCostTool, NebGpaTool, CurrencyTool,
 } from "@/components/tools/extraTools";
 import FormulaTool from "@/components/tools/formulaTools";
+import MoreFormulaTool from "@/components/tools/formulaToolsMore";
 import type { RatesData } from "@/lib/rates";
 import type { ToolComponentKey } from "@/lib/tools";
 
@@ -59,6 +60,11 @@ export const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolProps>> = {
 export function getToolComponent(key: ToolComponentKey): React.ComponentType<ToolProps> {
   if (key.startsWith("f:")) {
     const id = key.slice(2);
+    if (id.startsWith("x-")) {
+      const More = ({ rates }: ToolProps) => <MoreFormulaTool id={id} rates={rates} />;
+      More.displayName = `MoreFormula(${id})`;
+      return More;
+    }
     const Formula = ({ rates }: ToolProps) => <FormulaTool id={id} rates={rates} />;
     Formula.displayName = `Formula(${id})`;
     return Formula;
