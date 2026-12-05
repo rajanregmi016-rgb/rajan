@@ -29,6 +29,9 @@ function dateOptionsBs(year: number, monthIdx: number) {
   return Array.from({ length: n }, (_, i) => i + 1);
 }
 
+/** YYYY-MM-DD in the visitor's local calendar (toISOString would use UTC). */
+const localIso = (dt: Date) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+
 /* ---------- BS → AD ---------- */
 export function Bs2AdTool() {
   const todayBs = (() => {
@@ -99,18 +102,19 @@ export function Bs2AdTool() {
 
 /* ---------- AD → BS ---------- */
 export function Ad2BsTool() {
-  const [dateStr, setDateStr] = useState(() => new Date().toISOString().slice(0, 10));
+  const [dateStr, setDateStr] = useState(() => localIso(new Date()));
   const result = useMemo(() => {
     try {
       const [Y, M, D] = dateStr.split("-").map(Number);
       if (!Y || !M || !D) return null;
-      const nd = NepaliDate.fromAD(new Date(Date.UTC(Y, M - 1, D, 6)));
+      // Local noon on the chosen day: the visitor's timezone can't move the date.
+      const ad = new Date(Y, M - 1, D, 12);
+      const nd = NepaliDate.fromAD(ad);
       const yr = nd.getYear(), mo = nd.getMonth(), da = nd.getDate();
-      const ad = nd.toJsDate();
       return {
         bs: `${yr} ${BS_MONTHS[mo]} ${da}`,
         bsNepali: `${toNpDigits(yr)} ${BS_MONTHS_NP[mo]} ${toNpDigits(da)}`,
-        weekdayNp: WEEKDAYS_FULL_NP[ad.getUTCDay()],
+        weekdayNp: WEEKDAYS_FULL_NP[ad.getDay()],
       };
     } catch {
       return null;
@@ -137,7 +141,7 @@ export function Ad2BsTool() {
         <p className="mt-4 text-sm text-red-600">Unsupported AD date (range 1943-04-14 to 2033-07-15).</p>
       )}
       <div className="mt-3 flex gap-2">
-        <button className="btn-ghost !py-2 !text-xs" onClick={() => setDateStr(new Date().toISOString().slice(0, 10))}>
+        <button className="btn-ghost !py-2 !text-xs" onClick={() => setDateStr(localIso(new Date()))}>
           <RefreshCcw className="h-3.5 w-3.5" /> Today
         </button>
       </div>

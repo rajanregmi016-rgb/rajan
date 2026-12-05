@@ -27,12 +27,21 @@ function useToolSearch(q: string) {
   return useMemo(() => {
     const needle = q.trim().toLowerCase().replace(/\s+/g, " ");
     if (!needle) return [] as Tool[];
+    // Match each word on its own too, so "price of gold" or "kg to dharni"
+    // find tools even when the exact phrase isn't in the title or keywords.
+    const STOP = new Set(["of", "to", "in", "the", "a", "for", "and", "how", "what", "is", "ko", "ma"]);
+    const tokens = needle.split(" ").filter((w) => w && !STOP.has(w));
     const score = (t: Tool) => {
       const hay = `${t.shortTitle} ${t.h1} ${t.h1Np} ${t.keywords.join(" ")}`.toLowerCase();
+      const words = hay.split(/[\s,()/—-]+/);
       let s = 0;
       if (t.shortTitle.toLowerCase().startsWith(needle)) s += 10;
       if (hay.includes(needle)) s += 5;
-      for (const w of hay.split(/\s+/)) if (w.startsWith(needle)) s += 2;
+      for (const w of words) if (w.startsWith(needle)) s += 2;
+      if (tokens.length > 1) {
+        const hits = tokens.filter((tk) => hay.includes(tk)).length;
+        if (hits) s += hits * 2 + (hits === tokens.length ? 4 : 0);
+      }
       return s;
     };
     return tools.map((t) => ({ t, s: score(t) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).slice(0, 8).map((r) => r.t);
@@ -62,6 +71,8 @@ export function GlobalSearch({ variant = "light", compact }: { variant?: "hero" 
     else if (q.trim()) {
       setOpen(false);
       router.push(`/tools?q=${encodeURIComponent(q.trim())}`);
+      // /tools reads ?q= only when it first loads; update it if it's already open.
+      window.dispatchEvent(new CustomEvent("nt:tools-search", { detail: q.trim() }));
     }
   }
   function onKeyDown(e: React.KeyboardEvent) {

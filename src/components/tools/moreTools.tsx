@@ -347,7 +347,7 @@ export function NepalTimeTool() {
   const timeStr = now
     ? new Intl.DateTimeFormat("en-GB", {
         timeZone: "Asia/Kathmandu", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true,
-      }).format(now)
+      }).format(now).toUpperCase()
     : "…";
   const adStr = now
     ? new Intl.DateTimeFormat("en-GB", {
@@ -363,10 +363,12 @@ export function NepalTimeTool() {
     }).formatToParts(now);
     const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
     const Y = get("year"), M = get("month"), D = get("day");
-    const wall = new Date(Date.UTC(Y, M - 1, D, 12));
-    const weekday = wall.getUTCDay();
+    // Local noon on Nepal's calendar day, so the visitor's own timezone
+    // can't shift the date or weekday.
+    const wall = new Date(Y, M - 1, D, 12);
+    const weekday = wall.getDay();
     try {
-      const nd = NepaliDate.fromAD(new Date(Date.UTC(Y, M - 1, D, 6)));
+      const nd = NepaliDate.fromAD(wall);
       return {
         bsNp: `${toNpDigits(nd.getYear())} ${BS_MONTHS_NP[nd.getMonth()]} ${toNpDigits(nd.getDate())}`,
         weekdayNp: WEEKDAYS_FULL_NP[weekday],
@@ -380,13 +382,13 @@ export function NepalTimeTool() {
     <ToolShell>
       <div className="text-center">
         <div className="text-5xl font-bold tabular-nums text-ink-900 dark:text-ink-50 sm:text-6xl">
-          {timeStr.slice(0, 8)}
-          <span className="ml-2 text-lg font-semibold text-brand-600 dark:text-brand-300">NPT</span>
+          {timeStr.split(" ")[0]}
+          <span className="ml-2 text-lg font-semibold text-brand-600 dark:text-brand-300">{timeStr.split(" ")[1] ?? ""} NPT</span>
         </div>
         <p className="mt-2 text-lg text-ink-600 dark:text-ink-300">{adStr}</p>
         {bsInfo && (
           <p className="mt-1 text-xl font-semibold font-ne text-brand-700 dark:text-brand-300 lang-np" lang="ne">
-            {bsInfo.weekdayNp}बार, {bsInfo.bsNp} गते
+            {bsInfo.weekdayNp}, {bsInfo.bsNp} गते
           </p>
         )}
         <p className="mt-3 text-xs text-ink-400">

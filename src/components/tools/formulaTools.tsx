@@ -541,7 +541,7 @@ const CONFIGS: Record<string, FormulaConfig> = {
       const r = n(v.r) / 100;
       if (!(r > 0)) return { error: "Enter a rate above 0." };
       const t = (k: number) => Math.log(k) / Math.log(1 + r);
-      const yrs = (x: number) => `${Math.floor(x)} yr ${Math.round((x % 1) * 12)} mo`;
+      const yrs = (x: number) => { const mo = Math.round(x * 12); return `${Math.floor(mo / 12)} yr ${mo % 12} mo`; };
       return {
         items: [
           { label: "Money doubles in", value: yrs(t(2)), emphasize: true },
@@ -945,7 +945,7 @@ const CONFIGS: Record<string, FormulaConfig> = {
         items: [
           { label: "You arrive around", value: clock, emphasize: true, sub: dayAdd ? `${dayAdd === 1 ? "next day" : `${dayAdd} days later`}` : "same day" },
           { label: "Total travel time", value: `${Math.floor(mins / 60)} h ${mins % 60} min` },
-          { label: "Driving time", value: `${Math.floor((d / s))} h ${Math.round(((d / s) % 1) * 60)} min` },
+          { label: "Driving time", value: `${Math.floor(Math.round((d / s) * 60) / 60)} h ${Math.round((d / s) * 60) % 60} min` },
         ],
       };
     },

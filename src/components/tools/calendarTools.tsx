@@ -17,7 +17,8 @@ const YEARS = Array.from({ length: 91 }, (_, i) => 2000 + i);
 /** weekday index of BS (y, m0-based, d=1) */
 function firstWeekdayDay(y: number, m0: number): number {
   const nd = new NepaliDate(y, m0, 1);
-  return nd.toJsDate().getUTCDay();
+  // toJsDate() is local midnight, so read it with local getters.
+  return nd.toJsDate().getDay();
 }
 function daysInBsMonth(y: number, m0: number): number {
   const start = new NepaliDate(y, m0, 1);
@@ -39,12 +40,12 @@ export function CalendarTool() {
   const first = firstWeekdayDay(y, m);
   const cells: Array<{ bsDay: number; adDate: string | null } | null> = [];
   for (let i = 0; i < first; i++) cells.push(null);
-  const base = new NepaliDate(y, m, 1).toJsDate().getTime();
+  const base = new NepaliDate(y, m, 1).toJsDate();
   for (let d = 1; d <= nDays; d++) {
-    const ad = new Date(base + (d - 1) * 86400000);
+    const ad = new Date(base.getFullYear(), base.getMonth(), base.getDate() + d - 1);
     cells.push({
       bsDay: d,
-      adDate: `${ad.getUTCDate()} ${AD_MONTHS[ad.getUTCMonth()].slice(0, 3)}`,
+      adDate: `${ad.getDate()} ${AD_MONTHS[ad.getMonth()].slice(0, 3)}`,
     });
   }
 
@@ -72,8 +73,8 @@ export function CalendarTool() {
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto">
-        <div className="min-w-[520px]">
+      <div className="mt-4">
+        <div>
           <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-ink-400">
             {WEEKDAYS_EN.map((w) => <div key={w} className="py-1">{w}</div>)}
           </div>
@@ -81,12 +82,12 @@ export function CalendarTool() {
             {cells.map((c, idx) => {
               const dayIdx = idx % 7;
               const sat = dayIdx === 6;
-              if (!c) return <div key={idx} className="h-16 rounded-lg" />;
+              if (!c) return <div key={idx} className="h-14 rounded-lg sm:h-16" />;
               const isToday = !!today && today.y === y && today.m === m && today.d === c.bsDay;
               return (
                 <div
                   key={idx}
-                  className={`h-16 rounded-lg border p-1.5 ${isToday
+                  className={`h-14 min-w-0 overflow-hidden rounded-lg border p-1 sm:h-16 sm:p-1.5 ${isToday
                     ? "border-brand-500 bg-brand-50 dark:bg-brand-900/40"
                     : sat ? "border-ink-100 bg-red-50/40 dark:border-ink-800 dark:bg-ink-850 dark:bg-red-950/10"
                     : "border-ink-200/70 dark:border-ink-800"}`}
@@ -94,8 +95,8 @@ export function CalendarTool() {
                   <div className={`text-sm font-bold leading-5 ${sat ? "text-brand-700 dark:text-brand-300" : "text-ink-700 dark:text-ink-200"}`}>
                     {toNpDigits(c.bsDay)}
                   </div>
-                  <div className="text-[10px] leading-4 text-ink-400">{c.adDate}</div>
-                  {isToday && <div className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-brand-600">Today</div>}
+                  <div className="truncate text-[9px] leading-4 text-ink-400 sm:text-[10px]">{c.adDate}</div>
+                  {isToday && <div className="mt-0.5 hidden text-[9px] font-bold uppercase tracking-wider text-brand-600 sm:block">Today</div>}
                 </div>
               );
             })}
@@ -154,11 +155,13 @@ export function AgeTool() {
       years, months, days, totalDays,
       weeks: Math.floor(totalDays / 7),
       nextBirthday: normalize(next),
+      nextIn: Math.round((normalize(next).getTime() - end.getTime()) / 86400000),
       bsAgeAssume: years,
     };
   }, [dob]);
 
-  const YEARS = Array.from({ length: 121 }, (_, i) => 1970 + i);
+  // The BS converter supports 2000–2090 BS.
+  const YEARS = Array.from({ length: 91 }, (_, i) => 2000 + i);
 
   return (
     <ToolShell>
@@ -206,11 +209,11 @@ export function AgeTool() {
           { label: "Your age", value: `${diff.years} years ${diff.months} months ${diff.days} days`, emphasize: true },
           { label: "Total days lived", value: toNpDigits(diff.totalDays), sub: `${diff.weeks} weeks` },
           { label: "Next birthday (AD)", value: diff.nextBirthday.toISOString().slice(0, 10) },
-          { label: "Next birthday in", value: `${Math.max(0, Math.round((normalize(diff.nextBirthday).getTime() - Date.now()) / 86400000))} days` },
+          { label: "Next birthday in", value: diff.nextIn === 0 ? "Today! 🎂" : `${diff.nextIn} days` },
         ]} />
-      ) : cal === "AD" ? (
-        <p className="mt-4 text-sm text-red-600">Enter a valid past date of birth.</p>
-      ) : null}
+      ) : (
+        <p className="mt-4 text-sm text-red-600">{cal === "BS" && !dob ? "That date doesn't exist in the Nepali calendar. Check the day (months have 29 to 32 days)." : "Enter a valid past date of birth."}</p>
+      )}
     </ToolShell>
   );
 }
@@ -322,7 +325,7 @@ export function DateDiffTool() {
       {out ? (
         <ResultCard items={[
           { label: out.sign === 0 ? "Same day" : "Difference", value: `${out.sign * out.days > 0 ? "+" : out.sign < 0 ? "-" : ""}${toNpDigits(out.days)} days`, emphasize: true, sub: `from ${out ? out.earlier?.toISOString().slice(0, 10) : ""} to ${out ? out.later?.toISOString().slice(0, 10) : ""}` },
-          { label: "Equivalent", value: `${toNpDigits(Math.floor(out.days / 365.25))} yr ${toNpDigits(Math.round((out.days % 365.25) / 30.44))} mo`, sub: "approx months model" },
+          { label: "Equivalent", value: `${toNpDigits(Math.floor(Math.round(out.days / 30.44) / 12))} yr ${toNpDigits(Math.round(out.days / 30.44) % 12)} mo`, sub: "approx months model" },
         ]} />
       ) : aCal === "BS" ? null : (
         <p className="mt-4 text-sm text-red-600">Enter both dates.</p>
