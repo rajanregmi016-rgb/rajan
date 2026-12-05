@@ -6,7 +6,7 @@ import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
-  description: "Answers to common questions about All Nepali Tools: is it free, how accurate the gold and dollar rates are, whether your data is stored, how to report an error and more.",
+  description: "Answers to common questions about All Nepali Tools: is it free, how accurate the gold and dollar rates are, is your data stored, and how to report an error.",
   alternates: { canonical: absoluteUrl("/faq") },
 };
 

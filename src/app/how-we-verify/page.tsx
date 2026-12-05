@@ -8,7 +8,7 @@ import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "How We Check Our Data",
-  description: "Where every number on All Nepali Tools comes from: FENEGOSIDA gold rates, Nepal Rastra Bank exchange rates, Finance Act tax slabs and the BS calendar. Our review and corrections process.",
+  description: "Where every number on All Nepali Tools comes from: FENEGOSIDA gold rates, Nepal Rastra Bank exchange rates, Finance Act tax slabs and BS calendar data.",
   alternates: { canonical: absoluteUrl("/how-we-verify") },
 };
 

@@ -1241,6 +1241,361 @@ const CONFIGS: Record<string, FormulaConfig> = {
     },
   },
 
+  /* ---------- Batch 4: new tools (Dec 2026) ---------- */
+  shareCalc: {
+    fields: [
+      { k: "q", type: "num", label: "Number of shares", def: "100" },
+      { k: "bp", type: "num", label: "Buying price per share", def: "500", suffix: "Rs" },
+      { k: "sp", type: "num", label: "Selling price per share", def: "560", suffix: "Rs", hint: "Leave empty to see only the buying cost." },
+      { k: "hold", type: "select", label: "How long you held the shares", def: "long", options: [["long", "More than 365 days (3.75% tax)"], ["short", "365 days or less (5% tax)"]] },
+    ],
+    compute: (v) => {
+      const q = n(v.q), bp = n(v.bp), sp = n(v.sp);
+      if (!(q > 0) || !(bp > 0)) return { error: "Enter the number of shares and the buying price." };
+      const slab = (amt: number) => (amt <= 50000 ? 0.0036 : amt <= 500000 ? 0.0033 : amt <= 2000000 ? 0.0031 : amt <= 10000000 ? 0.0027 : 0.0024);
+      const comm = (amt: number) => Math.max(10, amt * slab(amt));
+      const DP = 25, SEBON = 0.00015;
+      const r2 = (x: number) => `Rs ${x.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const buyAmt = q * bp, bC = comm(buyAmt), bS = buyAmt * SEBON;
+      const cost = buyAmt + bC + bS + DP;
+      const rows: string[][] = [
+        ["Share amount", r2(buyAmt), sp > 0 ? r2(q * sp) : "—"],
+        ["Broker commission", r2(bC), "—"],
+        ["SEBON fee (0.015%)", r2(bS), "—"],
+        ["DP charge", r2(DP), "—"],
+      ];
+      if (!(sp > 0)) {
+        return {
+          items: [
+            { label: "Total you pay", value: r2(cost), emphasize: true },
+            { label: "Cost per share (for WACC)", value: r2(cost / q) },
+            { label: "Broker commission", value: r2(bC), sub: `${((bC / buyAmt) * 100).toFixed(2)}% of the amount` },
+          ],
+          table: { head: ["Charge", "Buying"], rows: rows.map((r) => [r[0], r[1]]).concat([["Total you pay", r2(cost)]]) },
+          note: "Commission slabs: 0.36% up to Rs 50,000, 0.33% up to Rs 5 lakh, 0.31% up to Rs 20 lakh, 0.27% up to Rs 1 crore and 0.24% above (minimum Rs 10). SEBON fee 0.015%, DP charge Rs 25 per company per day.",
+        };
+      }
+      const sellAmt = q * sp, sC = comm(sellAmt), sS = sellAmt * SEBON;
+      const rate = v.hold === "short" ? 0.05 : 0.0375;
+      const gain = sellAmt - sC - sS - DP - cost;
+      const cgt = gain > 0 ? gain * rate : 0;
+      const receive = sellAmt - sC - sS - DP - cgt;
+      const profit = receive - cost;
+      rows[1][2] = r2(sC); rows[2][2] = r2(sS); rows[3][2] = r2(DP);
+      rows.push(["Capital gains tax", "—", r2(cgt)]);
+      rows.push(["Total you pay / get", r2(cost), r2(receive)]);
+      return {
+        items: [
+          { label: profit >= 0 ? "Net profit" : "Net loss", value: `${profit >= 0 ? "+" : "−"}${r2(Math.abs(profit))}`, sub: `${((profit / cost) * 100).toFixed(2)}% on what you paid`, emphasize: true },
+          { label: "Money you receive", value: r2(receive), sub: "After commission, fees and tax" },
+          { label: "Total buying cost", value: r2(cost), sub: `${r2(cost / q)} per share` },
+          { label: "Capital gains tax", value: r2(cgt), sub: `${(rate * 100).toFixed(2)}% of the taxable gain` },
+          { label: "Break-even selling price", value: r2((cost + DP) / (q * (1 - slab(cost) - SEBON))), sub: "Approximate price for zero profit" },
+        ],
+        table: { head: ["Charge", "Buying", "Selling"], rows },
+        note: "Uses the broker commission slabs (0.36% to 0.24%, minimum Rs 10), SEBON fee of 0.015%, Rs 25 DP charge and capital gains tax for individuals of 3.75% (held over 365 days) or 5% (365 days or less), in force since 22 September 2026. Rates can change: check your broker's bill.",
+      };
+    },
+  },
+
+  ssf: {
+    fields: [
+      { k: "basic", type: "num", label: "Monthly basic salary", def: "30000", suffix: "Rs" },
+      { k: "ee", type: "num", label: "Your share (employee)", def: "11", suffix: "%" },
+      { k: "er", type: "num", label: "Employer's share", def: "20", suffix: "%" },
+      { k: "yrs", type: "num", label: "Years you'll contribute", def: "10", suffix: "years" },
+    ],
+    compute: (v) => {
+      const b = n(v.basic), ee = n(v.ee) / 100, er = n(v.er) / 100, y = n(v.yrs);
+      if (!(b > 0)) return { error: "Enter your basic salary." };
+      const m = b * (ee + er);
+      return {
+        items: [
+          { label: "Total going to SSF each month", value: rs(m), sub: `${((ee + er) * 100).toFixed(2).replace(/\.00$/, "")}% of basic salary`, emphasize: true },
+          { label: "Cut from your salary", value: rs(b * ee), sub: `${(ee * 100).toFixed(2).replace(/\.00$/, "")}% (your share)` },
+          { label: "Paid by your employer", value: rs(b * er), sub: `${(er * 100).toFixed(2).replace(/\.00$/, "")}% (on top of salary)` },
+          { label: "Each year", value: rs(m * 12) },
+          { label: `Over ${y > 0 ? y : 0} years`, value: rs(m * 12 * Math.max(0, y)), sub: "Contributions only, before any returns" },
+        ],
+        table: {
+          caption: "Where the 31% usually goes",
+          head: ["Scheme", "Share of basic"],
+          rows: [["Old-age protection (PF + gratuity)", "28%"], ["Medical, health and maternity", "1%"], ["Accident and disability", "1.4%"], ["Dependent family protection", "0.6%"]],
+        },
+        note: "The Contribution Based Social Security Act sets the total at 31% of basic salary: 11% from the employee and 20% from the employer. SSF contributors don't pay the 1% social security tax on the first income-tax slab. Your SSF statement on the SSF portal shows the exact amounts deposited.",
+      };
+    },
+  },
+
+  tds: {
+    fields: [
+      { k: "type", type: "select", label: "Type of payment", def: "svcVat", options: [
+        ["rent", "House rent paid by a business (10%)"],
+        ["svcVat", "Service fee to a VAT-registered firm (1.5%)"],
+        ["svcPan", "Service fee to a PAN-only person (15%)"],
+        ["contract", "Contract payment above Rs 50,000 (1.5%)"],
+        ["interest", "Bank or FD interest to an individual (6%)"],
+        ["dividend", "Dividend (5%)"],
+        ["commission", "Commission (15%)"],
+        ["insurance", "Insurance agent commission (20%)"],
+        ["vehicle", "Vehicle hire from VAT-registered firm (1.5%)"],
+        ["freight", "Freight on a non-VAT bill (2.5%)"],
+        ["windfall", "Lottery, prize or windfall gain (25%)"],
+      ] },
+      { k: "amt", type: "num", label: "Payment amount (before TDS)", def: "100000", suffix: "Rs", hint: "For a VAT bill, enter the amount without VAT." },
+    ],
+    compute: (v) => {
+      const R: Record<string, [number, string]> = {
+        rent: [0.1, "Adjustable"], svcVat: [0.015, "Adjustable"], svcPan: [0.15, "Adjustable"], contract: [0.015, "Adjustable"],
+        interest: [0.06, "Final"], dividend: [0.05, "Final"], commission: [0.15, "Adjustable"], insurance: [0.2, "Adjustable"],
+        vehicle: [0.015, "Adjustable"], freight: [0.025, "Adjustable"], windfall: [0.25, "Final"],
+      };
+      const amt = n(v.amt);
+      if (!(amt > 0)) return { error: "Enter the payment amount." };
+      const [rate, kind] = R[v.type];
+      const base = v.type === "contract" ? Math.max(0, amt - 50000) : amt;
+      const tds = base * rate;
+      return {
+        items: [
+          { label: "TDS to deduct", value: rs(tds), sub: `${(rate * 100).toString()}%${v.type === "contract" ? " of the amount above Rs 50,000" : ""}`, emphasize: true },
+          { label: "Net amount to pay", value: rs(amt - tds) },
+          { label: "Type of tax", value: kind, sub: kind === "Final" ? "No further tax on this income" : "Payee can claim it against their yearly tax" },
+          { label: "Gross-up (if you want them to receive the full amount)", value: rs(base === amt ? amt / (1 - rate) : amt + tds / (1 - rate)), sub: "Payment needed so net equals your entered amount" },
+        ],
+        note: "Rates for FY 2083/84 under the Income Tax Act 2058 and the Finance Act. Deposit TDS with the Inland Revenue Department by the 25th of the next Nepali month. House rent an individual pays to another individual for personal use has no TDS: the landlord pays 10% house-rent tax to the municipality instead. Confirm unusual cases with IRD or your tax adviser.",
+      };
+    },
+  },
+
+  flatReducing: {
+    fields: [
+      { k: "mode", type: "select", label: "Convert", def: "f2r", options: [["f2r", "Flat rate → reducing (effective) rate"], ["r2f", "Reducing rate → flat rate"]] },
+      { k: "rate", type: "num", label: "Interest rate you were offered", def: "10", suffix: "% / year" },
+      { k: "yrs", type: "num", label: "Loan period", def: "5", suffix: "years" },
+      { k: "p", type: "num", label: "Loan amount", def: "1000000", suffix: "Rs" },
+    ],
+    compute: (v) => {
+      const r = n(v.rate) / 100, y = n(v.yrs), P = n(v.p);
+      if (!(r > 0) || !(y > 0) || !(P > 0)) return { error: "Enter the rate, period and loan amount." };
+      const N = Math.round(y * 12);
+      const emiRed = (ar: number) => { const i = ar / 12; return (P * i * Math.pow(1 + i, N)) / (Math.pow(1 + i, N) - 1); };
+      let flat: number, red: number;
+      if (v.mode === "f2r") {
+        flat = r;
+        const target = (P + P * flat * y) / N;
+        let lo = 0.0001, hi = 2;
+        for (let k = 0; k < 100; k++) { const mid = (lo + hi) / 2; if (emiRed(mid) > target) hi = mid; else lo = mid; }
+        red = (lo + hi) / 2;
+      } else {
+        red = r;
+        flat = (emiRed(red) * N - P) / (P * y);
+      }
+      const emi = emiRed(red);
+      const pct = (x: number) => `${(x * 100).toFixed(2)}%`;
+      return {
+        items: [
+          { label: v.mode === "f2r" ? "Real (reducing) interest rate" : "Same loan as a flat rate", value: pct(v.mode === "f2r" ? red : flat), emphasize: true },
+          { label: "Flat rate", value: pct(flat) },
+          { label: "Reducing-balance rate", value: pct(red) },
+          { label: "Monthly EMI", value: rs(emi) },
+          { label: "Total interest", value: rs(emi * N - P), sub: `Over ${N} months` },
+        ],
+        note: "A flat rate charges interest on the full loan for the whole period, even as you repay it. A reducing rate charges interest only on what you still owe. That's why a 'flat 10%' loan costs about as much as a 17% reducing loan. Banks in Nepal must quote reducing rates; some finance and vehicle dealers still quote flat rates.",
+      };
+    },
+  },
+
+  increment: {
+    fields: [
+      { k: "sal", type: "num", label: "Current monthly salary", def: "40000", suffix: "Rs" },
+      { k: "mode", type: "select", label: "Increment given as", def: "pct", options: [["pct", "Percentage"], ["amt", "Amount in rupees"]] },
+      { k: "inc", type: "num", label: "Increment", def: "10", hint: "Percent, or rupees per month, depending on the choice above." },
+      { k: "yrs", type: "num", label: "Show growth for", def: "5", suffix: "years", hint: "Assumes the same increment every year." },
+    ],
+    compute: (v) => {
+      const s = n(v.sal), inc = n(v.inc), y = Math.min(30, Math.max(1, Math.round(n(v.yrs))));
+      if (!(s > 0)) return { error: "Enter your current salary." };
+      const pct = v.mode === "pct" ? inc / 100 : inc / s;
+      const ns = v.mode === "pct" ? s * (1 + pct) : s + inc;
+      const rows: string[][] = [];
+      let cur = s;
+      for (let i = 1; i <= y; i++) {
+        cur = v.mode === "pct" ? cur * (1 + pct) : cur + inc;
+        rows.push([`Year ${i}`, rs(cur), rs(cur * 12)]);
+      }
+      return {
+        items: [
+          { label: "New monthly salary", value: rs(ns), emphasize: true },
+          { label: "Increase per month", value: rs(ns - s), sub: `${(pct * 100).toFixed(2)}% raise` },
+          { label: "Extra per year", value: rs((ns - s) * 12) },
+          { label: `Salary after ${y} years`, value: rs(cur) },
+        ],
+        table: { head: ["After", "Monthly", "Yearly"], rows },
+        note: "Compare the raise with inflation (around 4–6% a year in Nepal recently). A raise below inflation means your pay buys less than before.",
+      };
+    },
+  },
+
+  pctChange: {
+    fields: [
+      { k: "a", type: "num", label: "Old value (before)", def: "800" },
+      { k: "b", type: "num", label: "New value (after)", def: "1000" },
+    ],
+    compute: (v) => {
+      const a = n(v.a), b = n(v.b);
+      if (v.a === "" || v.b === "") return { error: "Enter both values." };
+      if (a === 0) return { error: "The old value can't be zero: a change from zero has no percentage." };
+      const ch = ((b - a) / Math.abs(a)) * 100;
+      const f = (x: number) => Number(x.toFixed(4)).toLocaleString("en-IN", { maximumFractionDigits: 4 });
+      return {
+        items: [
+          { label: ch >= 0 ? "Percentage increase" : "Percentage decrease", value: `${ch >= 0 ? "+" : "−"}${Math.abs(ch).toFixed(2)}%`, emphasize: true },
+          { label: "Difference", value: `${b - a >= 0 ? "+" : "−"}${f(Math.abs(b - a))}` },
+          { label: "New value as % of old", value: `${((b / a) * 100).toFixed(2)}%` },
+          { label: "Percentage difference", value: a + b !== 0 ? `${((Math.abs(b - a) / ((Math.abs(a) + Math.abs(b)) / 2)) * 100).toFixed(2)}%` : "—", sub: "Compared with the average of the two" },
+        ],
+        copy: `${f(a)} → ${f(b)}: ${ch >= 0 ? "+" : "−"}${Math.abs(ch).toFixed(2)}%`,
+        note: "Formula: (new − old) ÷ old × 100. A 50% fall needs a 100% rise to get back to where it started.",
+      };
+    },
+  },
+
+  idealWeight: {
+    fields: [
+      { k: "h", type: "num", label: "Height", def: "165", suffix: "cm", hint: "5 ft = 152 cm, 5 ft 6 in = 168 cm" },
+      { k: "sex", type: "select", label: "Sex", def: "m", options: [["m", "Male"], ["f", "Female"]] },
+      { k: "w", type: "num", label: "Your weight now (optional)", def: "", suffix: "kg" },
+    ],
+    compute: (v) => {
+      const h = n(v.h), w = n(v.w), male = v.sex === "m";
+      if (!(h >= 100 && h <= 230)) return { error: "Enter a height between 100 and 230 cm." };
+      const inch = Math.max(0, h / 2.54 - 60);
+      const devine = (male ? 50 : 45.5) + 2.3 * inch;
+      const robinson = (male ? 52 : 49) + (male ? 1.9 : 1.7) * inch;
+      const miller = (male ? 56.2 : 53.1) + (male ? 1.41 : 1.36) * inch;
+      const m2 = (h / 100) ** 2;
+      const lo = 18.5 * m2, hi = 22.9 * m2;
+      const items = [
+        { label: "Healthy weight range", value: `${lo.toFixed(1)} – ${hi.toFixed(1)} kg`, sub: "BMI 18.5 to 22.9 (Asian cut-off)", emphasize: true },
+        { label: "Ideal weight (Devine)", value: `${devine.toFixed(1)} kg` },
+        { label: "Robinson formula", value: `${robinson.toFixed(1)} kg` },
+        { label: "Miller formula", value: `${miller.toFixed(1)} kg` },
+      ];
+      if (w > 0) {
+        const diff = w < lo ? lo - w : w > hi ? w - hi : 0;
+        items.push({ label: "Compared with you", value: diff === 0 ? "In the healthy range ✓" : w < lo ? `${diff.toFixed(1)} kg below` : `${diff.toFixed(1)} kg above`, sub: `Your BMI: ${(w / m2).toFixed(1)}` } as never);
+      }
+      return { items, note: "WHO suggests a lower BMI cut-off (23) for overweight in South Asian adults, because health risks start at lower weights. These formulas are for adults and don't account for muscle or body frame. Ask a doctor for personal advice." };
+    },
+  },
+
+  periodOvulation: {
+    fields: [
+      { k: "lmp", type: "bsdate", label: "First day of your last period (BS)", def: "today" },
+      { k: "cycle", type: "num", label: "Usual cycle length", def: "28", suffix: "days", hint: "Count from the first day of one period to the first day of the next." },
+      { k: "len", type: "num", label: "Period lasts", def: "5", suffix: "days" },
+    ],
+    compute: (v) => {
+      const lmp = bsToAd(v.lmp);
+      if (!lmp) return bad;
+      const c = n(v.cycle), L = n(v.len);
+      if (!(c >= 20 && c <= 45)) return { error: "Enter a cycle length between 20 and 45 days." };
+      if (!(L >= 1 && L <= 10)) return { error: "Enter a period length between 1 and 10 days." };
+      const add = (d: Date, k: number) => { const x = new Date(d.getTime() + k * DAY); x.setHours(0, 0, 0, 0); return x; };
+      const t = todayAd();
+      let start = lmp;
+      while (add(start, c) <= t) start = add(start, c);
+      const next = add(start, c);
+      const ov = add(next, -14);
+      const short = (d: Date) => `${adToBsLabel(d)} (${d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })})`;
+      const rows: string[][] = [];
+      for (let i = 0; i < 6; i++) {
+        const p = add(lmp, c * (i + 1)), o = add(p, -14);
+        rows.push([short(p), short(add(p, L - 1)), `${short(add(o, -5))} – ${short(add(o, 1))}`]);
+      }
+      return {
+        items: [
+          { label: "Next period expected", ...both(next), emphasize: true },
+          { label: "Likely ovulation day", ...both(ov) },
+          { label: "Fertile window", value: `${adToBsLabel(add(ov, -5))} – ${adToBsLabel(add(ov, 1))}`, sub: "Highest chance of pregnancy" },
+          { label: "Days until next period", value: `${days(t, next)} days` },
+        ],
+        table: { caption: "Next 6 cycles", head: ["Period starts", "Period ends", "Fertile window"], rows },
+        note: "Estimates assume a regular cycle and ovulation about 14 days before the next period. Cycles vary with stress, illness and age, so this is not reliable birth control. See a health worker if your cycle is very irregular.",
+      };
+    },
+  },
+
+  landPrice: {
+    fields: [
+      { k: "sys", type: "select", label: "Measuring system", def: "hill", options: [["hill", "Hill: Ropani-Aana-Paisa-Daam"], ["terai", "Terai: Bigha-Kattha-Dhur"]] },
+      { k: "a", type: "num", label: "Ropani (hill) or Bigha (terai)", def: "0" },
+      { k: "b", type: "num", label: "Aana (hill) or Kattha (terai)", def: "4" },
+      { k: "c", type: "num", label: "Paisa (hill) or Dhur (terai)", def: "2" },
+      { k: "d", type: "num", label: "Daam (hill only)", def: "0" },
+      { k: "rate", type: "num", label: "Price per aana (hill) or per kattha (terai)", def: "2500000", suffix: "Rs" },
+    ],
+    compute: (v) => {
+      const hill = v.sys === "hill";
+      const A = n(v.a) || 0, B = n(v.b) || 0, C = n(v.c) || 0, D = hill ? n(v.d) || 0 : 0;
+      const sqft = hill ? A * 5476 + B * 342.25 + C * 85.5625 + D * 21.390625 : A * 72900 + B * 3645 + C * 182.25;
+      const rate = n(v.rate);
+      if (!(sqft > 0)) return { error: "Enter the size of the land." };
+      if (!(rate > 0)) return { error: "Enter the price per aana or kattha." };
+      const unit = hill ? 342.25 : 3645;
+      const total = (sqft / unit) * rate;
+      return {
+        items: [
+          { label: "Total land price", value: rs(total), sub: hill ? `${(sqft / unit).toFixed(3)} aana` : `${(sqft / unit).toFixed(3)} kattha`, emphasize: true },
+          { label: "Area", value: `${groupAsian(sqft)} sq ft`, sub: `${(sqft * 0.09290304).toFixed(2)} m²` },
+          { label: "Price per sq ft", value: rs(rate / unit) },
+          { label: hill ? "Price per ropani" : "Price per bigha", value: rs(rate * (hill ? 16 : 20)) },
+          { label: "Price per m²", value: rs(rate / (unit * 0.09290304)) },
+        ],
+        note: hill
+          ? "1 ropani = 16 aana = 5,476 sq ft. 1 aana = 4 paisa = 342.25 sq ft. 1 paisa = 4 daam. Registration fee (रजिष्ट्रेसन दस्तुर) and capital gains tax are extra and differ by municipality."
+          : "1 bigha = 20 kattha = 72,900 sq ft. 1 kattha = 20 dhur = 3,645 sq ft. Registration fee (रजिष्ट्रेसन दस्तुर) and capital gains tax are extra and differ by municipality.",
+      };
+    },
+  },
+
+  fraction: {
+    fields: [
+      { k: "an", type: "num", label: "First fraction: top number", def: "3", step: 1 },
+      { k: "ad", type: "num", label: "First fraction: bottom number", def: "4", step: 1 },
+      { k: "bn", type: "num", label: "Second fraction: top number", def: "5", step: 1 },
+      { k: "bd", type: "num", label: "Second fraction: bottom number", def: "6", step: 1 },
+      { k: "op", type: "select", label: "Operation", def: "+", options: [["+", "+ Add"], ["-", "− Subtract"], ["*", "× Multiply"], ["/", "÷ Divide"]] },
+    ],
+    compute: (v) => {
+      const ints = [v.an, v.ad, v.bn, v.bd].map(n);
+      if ([v.an, v.ad, v.bn, v.bd].some((x) => x === "") || ints.some((x) => !Number.isInteger(x))) return { error: "Enter whole numbers for the top and bottom of each fraction." };
+      const x: [number, number] = [ints[0], ints[1]], y: [number, number] = [ints[2], ints[3]];
+      if (x[1] === 0 || y[1] === 0) return { error: "The bottom number (denominator) can't be zero." };
+      let num: number, den: number;
+      if (v.op === "+") { num = x[0] * y[1] + y[0] * x[1]; den = x[1] * y[1]; }
+      else if (v.op === "-") { num = x[0] * y[1] - y[0] * x[1]; den = x[1] * y[1]; }
+      else if (v.op === "*") { num = x[0] * y[0]; den = x[1] * y[1]; }
+      else { if (y[0] === 0) return { error: "You can't divide by zero." }; num = x[0] * y[1]; den = x[1] * y[0]; }
+      if (den < 0) { num = -num; den = -den; }
+      const g = gcd(Math.abs(num), den) || 1;
+      num /= g; den /= g;
+      const whole = Math.trunc(num / den), rem = Math.abs(num % den);
+      const mixed = den === 1 ? String(num) : whole === 0 ? `${num}/${den}` : `${whole} ${rem}/${den}`;
+      const ans = den === 1 ? String(num) : `${num}/${den}`;
+      return {
+        items: [
+          { label: "Answer (simplest form)", value: ans, emphasize: true },
+          { label: "Mixed number", value: mixed },
+          { label: "Decimal", value: Number((num / den).toFixed(6)).toString() },
+          { label: "Percentage", value: `${Number(((num / den) * 100).toFixed(4))}%` },
+        ],
+        copy: `${x[0]}/${x[1]} ${v.op === "*" ? "×" : v.op === "/" ? "÷" : v.op === "-" ? "−" : "+"} ${y[0]}/${y[1]} = ${ans}`,
+        note: "To add or subtract, the calculator uses a common denominator. To divide, it multiplies by the second fraction turned upside down. The answer is then reduced using the highest common factor.",
+      };
+    },
+  },
+
 };
 
 export default function FormulaTool({ id, rates }: { id: string; rates?: RatesData }) {

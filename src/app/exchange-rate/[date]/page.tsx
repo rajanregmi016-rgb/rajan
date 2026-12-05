@@ -5,7 +5,7 @@ import PageHero from "@/components/PageHero";
 import FxTable from "@/components/FxTable";
 import RateChart from "@/components/charts/RateChart";
 import { absoluteUrl } from "@/config/site";
-import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd, breadcrumbJsonLd, pageTitle } from "@/lib/seo";
 import { DATE_RE, bsDate, getFxDay, getNrbRange, longDate, nepalToday, shiftDate, shortDate } from "@/lib/server/history";
 
 export const revalidate = 3600;
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const usd = data.day.rates.find((r) => r.iso3 === "USD");
   const title = `Exchange Rate in Nepal on ${longDate(date).replace(/^\w+, /, "")} (${bsDate(date)})`;
   return {
-    title,
+    title: pageTitle(title),
     description: `Nepal Rastra Bank exchange rates for ${longDate(date)}${usd ? `: 1 US dollar = Rs ${usd.buy.toFixed(2)} buying, Rs ${usd.sell.toFixed(2)} selling` : ""}. All ${data.day.rates.length} currencies with change from the previous day.`,
     alternates: { canonical: absoluteUrl(`/exchange-rate/${date}`) },
   };

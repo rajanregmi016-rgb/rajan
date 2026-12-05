@@ -23,6 +23,8 @@ table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid 
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600",
       "Content-Security-Policy": "frame-ancestors *",
+      // Widgets are embedded on other sites; keep them out of search results.
+      "X-Robots-Tag": "noindex, follow",
     },
   });
 }

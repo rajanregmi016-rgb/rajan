@@ -6,7 +6,7 @@ import { SITE_URL, absoluteUrl } from "@/config/site";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Free Gold Price, Exchange Rate & Nepali Date Widgets for Your Website",
+  title: { absolute: "Free Gold Price & Exchange Rate Widgets for Your Website" },
   description: "Add today's gold price in Nepal, NRB exchange rates or today's Nepali date to your website or blog for free. Copy one line of code. Updates automatically.",
   alternates: { canonical: absoluteUrl("/widgets") },
 };

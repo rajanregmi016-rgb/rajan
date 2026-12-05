@@ -1,6 +1,15 @@
 import { absoluteUrl, SITE } from "@/config/site";
 import type { Tool } from "@/lib/tools";
 
+/**
+ * Page <title>. Short titles get the " | All Nepali Tools" suffix from the root
+ * layout; long ones are used as-is so search results don't cut off the words
+ * that matter (Google shows roughly the first 60 characters, so we aim for 60 or fewer).
+ */
+export function pageTitle(title: string): string | { absolute: string } {
+  return title.length + ` | ${SITE.name}`.length > 60 ? { absolute: title } : title;
+}
+
 /** Organization + WebSite schema for the homepage. */
 export function orgJsonLd() {
   return {

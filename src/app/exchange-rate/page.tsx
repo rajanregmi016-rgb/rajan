@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
+import SeeAlso from "@/components/SeeAlso";
 import FxTable from "@/components/FxTable";
 import RateChart from "@/components/charts/RateChart";
 import { absoluteUrl } from "@/config/site";
@@ -10,7 +11,7 @@ import { bsDate, getNrbRange, longDate, nepalToday, shiftDate, shortDate } from 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Nepal Rastra Bank Exchange Rate Today and History",
+  title: { absolute: "NRB Exchange Rate Today & History — Nepal Rastra Bank" },
   description: "Today's NRB exchange rates for the US dollar and every other currency, a one-year US dollar chart, and the official rate for any past date.",
   alternates: { canonical: absoluteUrl("/exchange-rate") },
 };
@@ -63,6 +64,15 @@ export default async function FxIndexPage() {
         ) : (
           <p className="card p-6">The Nepal Rastra Bank rate service isn&apos;t responding right now. Please try again in a few minutes, or use the <Link className="underline" href="/usd-to-npr">USD to NPR calculator</Link>.</p>
         )}
+        <SeeAlso
+          className="mt-10"
+          title="Related tools and guides"
+          links={[
+            { href: "/usd-to-npr", label: "USD to NPR calculator", note: "Convert any amount at today's rate" },
+            { href: "/currency-converter-nepal", label: "Currency converter Nepal", note: "Riyal, dirham, ringgit, won and more" },
+            { href: "/widgets", label: "Free exchange rate widget", note: "Show today's rate on your website" },
+          ]}
+        />
       </div>
     </div>
   );
