@@ -7,7 +7,7 @@ export function bsTodayLabel(): string {
     const js = nd.toJsDate();
     const y = nd.getYear(), m = nd.getMonth(), d = nd.getDate();
     void js;
-    return `आज बि.सं. ${WEEKDAYS_FULL_NP[nd.toJsDate().getUTCDay()]}बार — ${toNpDigits(y)} ${BS_MONTHS_NP[m]} ${toNpDigits(d)}`;
+    return `आज बि.सं. ${WEEKDAYS_FULL_NP[nd.toJsDate().getDay()]} — ${toNpDigits(y)} ${BS_MONTHS_NP[m]} ${toNpDigits(d)}`;
   } catch {
     return "";
   }

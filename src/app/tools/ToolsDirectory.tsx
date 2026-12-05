@@ -15,12 +15,15 @@ export default function ToolsDirectory({ groups }: { groups: DirGroup[] }) {
       const v = new URLSearchParams(window.location.search).get("q");
       if (v) setQ(v);
     } catch {}
+    const onSearch = (e: Event) => setQ(String((e as CustomEvent).detail ?? ""));
+    window.addEventListener("nt:tools-search", onSearch);
+    return () => window.removeEventListener("nt:tools-search", onSearch);
   }, []);
   const needle = q.trim().toLowerCase();
   const filtered = useMemo(() => {
     if (!needle) return groups;
     return groups
-      .map((g) => ({ ...g, tools: g.tools.filter((t) => `${t.title} ${t.np} ${t.desc} ${t.keys}`.toLowerCase().includes(needle)) }))
+      .map((g) => ({ ...g, tools: g.tools.filter((t) => { const hay = `${t.title} ${t.np} ${t.desc} ${t.keys}`.toLowerCase(); return hay.includes(needle) || needle.split(/\s+/).filter((w) => w.length > 1 && !["of", "to", "in", "the", "for", "and"].includes(w)).every((w) => hay.includes(w)); }) }))
       .filter((g) => g.tools.length > 0);
   }, [groups, needle]);
   const count = filtered.reduce((n, g) => n + g.tools.length, 0);

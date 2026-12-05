@@ -28,6 +28,7 @@ export type RatesData = {
     ssfPercent: number;
     ssfMonthlyCap: number;
     citMonthlyCap: number;
+    retirementCapAnnual?: number;
   };
 };
 
