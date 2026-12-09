@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { History, KeyRound, Loader2, LogOut, Star } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/lib/supabaseClient";
+import { useToolIndex } from "@/lib/toolIndexClient";
 import { FAVS_EVENT, RecentTools } from "@/lib/userTools";
 import { BillReminders, MyWallet, SavingsGoals, TodayPanel, type DashRates } from "./Dashboard";
 import { DailyEmailToggle, MyDates, NotificationSettings, PriceAlerts, ProfileName, SecurityPanel, useWelcomeEmail } from "./AccountExtras";
@@ -13,6 +14,7 @@ import { DailyEmailToggle, MyDates, NotificationSettings, PriceAlerts, ProfileNa
 export default function AccountView({ rates }: { rates: DashRates }) {
   const gold = rates.gold, usd = rates.usd;
   const { user, ready, enabled } = useAuth();
+  useToolIndex(); // proper tool names once the list loads
   const router = useRouter();
   const [favs, setFavs] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);

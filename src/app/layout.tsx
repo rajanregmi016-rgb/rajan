@@ -4,6 +4,7 @@ import { Inter, Mukta, Sora } from "next/font/google";
 import { SITE, SITE_URL } from "@/config/site";
 import "./globals.css";
 import Header from "@/components/Header";
+import { categoryCounts } from "@/lib/toolIndex";
 import Footer from "@/components/Footer";
 import Analytics, { AdSenseHead } from "@/components/Analytics";
 import SearchShortcut from "@/components/SearchShortcut";
@@ -84,7 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <AuthProvider>
-          <Header />
+          <Header counts={categoryCounts()} />
           <main id="main">{children}</main>
           <Footer />
         </AuthProvider>

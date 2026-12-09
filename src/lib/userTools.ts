@@ -1,4 +1,4 @@
-import { allTools } from "@/lib/tools";
+import { cachedToolIndex, loadToolIndex } from "@/lib/toolIndexClient";
 
 const FAVORITES_KEY = "nt-favorites";
 const RECENT_KEY = "nt-recent";
@@ -37,8 +37,13 @@ export const RecentTools = {
     if (!silent) try { window.dispatchEvent(new Event(FAVS_EVENT)); } catch {}
   },
   favorites(): string[] { return read(FAVORITES_KEY); },
+  /** Short tool name; falls back to a readable slug until the tool list has loaded. */
   titleFor(slug: string): string {
-    const t = allTools().find((t) => t.slug === slug);
-    return t ? t.shortTitle : slug;
+    const list = cachedToolIndex();
+    if (!list) loadToolIndex();
+    const t = list?.find((x) => x.slug === slug);
+    if (t) return t.shortTitle;
+    const words = slug.replace(/-/g, " ");
+    return words.charAt(0).toUpperCase() + words.slice(1);
   },
 };

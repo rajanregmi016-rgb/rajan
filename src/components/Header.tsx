@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BookOpen, Info, Menu, Search, ShieldCheck, Users, X } from "lucide-react";
-import { allCategories, allTools, toolsInCategory } from "@/lib/tools";
-import type { Tool } from "@/lib/tools";
+import { CATEGORIES } from "@/data/tools/categories";
+import type { ToolIndexEntry as Tool } from "@/lib/toolIndex";
+import { cachedToolIndex, useToolIndex } from "@/lib/toolIndexClient";
 import { categoryMeta } from "@/lib/categoryMeta";
 import { Logo } from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -22,8 +23,11 @@ const NAV = [
   { href: "/about", label: "About" },
 ];
 
-function useToolSearch(q: string) {
-  const tools = useMemo(() => allTools().slice(), []);
+/* Search reads a small list fetched on first use (see toolIndexClient), so
+   tool page text isn't shipped in every page's JavaScript. */
+function useToolSearch(q: string, warm: boolean) {
+  const loaded = useToolIndex(warm || q.length > 0);
+  const tools = useMemo(() => loaded ?? [], [loaded]);
   return useMemo(() => {
     const needle = q.trim().toLowerCase().replace(/\s+/g, " ");
     if (!needle) return [] as Tool[];
@@ -58,7 +62,7 @@ export function GlobalSearch({ variant = "light", compact }: { variant?: "hero" 
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const router = useRouter();
-  const results = useToolSearch(q);
+  const results = useToolSearch(q, open);
 
   function go(slug: string) {
     RecentTools.push(slug);
@@ -109,7 +113,7 @@ export function GlobalSearch({ variant = "light", compact }: { variant?: "hero" 
           <button type="submit" className="btn-primary absolute right-2 top-1/2 h-10 -translate-y-1/2 sm:h-12 sm:px-6">Search</button>
         )}
       </form>
-      {open && q.trim().length > 1 && results.length === 0 && (
+      {open && cachedToolIndex() && q.trim().length > 1 && results.length === 0 && (
         <div className="absolute z-50 mt-2 w-full rounded-3xl border border-ink-200 bg-white p-4 text-left text-sm text-ink-600 shadow-tool dark:border-ink-800 dark:bg-ink-900 dark:text-ink-300">
           No tool found for “{q}”.{" "}
           <Link href="/tools" className="font-semibold text-brand-700 underline dark:text-brand-300">Browse all tools</Link>
@@ -143,7 +147,7 @@ export function GlobalSearch({ variant = "light", compact }: { variant?: "hero" 
   );
 }
 
-export default function Header() {
+export default function Header({ counts = {} }: { counts?: Record<string, number> }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -204,10 +208,10 @@ export default function Header() {
             <section>
               <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-white/50">Topics</h2>
               <ul className="grid gap-2 sm:grid-cols-2">
-                {allCategories().map((c) => {
+                {CATEGORIES.map((c) => {
                   const m = categoryMeta(c.slug);
                   const Icon = m.icon;
-                  const n = toolsInCategory(c.slug).length;
+                  const n = counts[c.slug] ?? 0;
                   return (
                     <li key={c.slug}>
                       <Link href={`/category/${c.slug}`} className="flex items-center gap-3 rounded-2xl bg-white/5 px-3 py-3 ring-1 ring-white/10 hover:bg-white/10">

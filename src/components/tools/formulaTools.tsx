@@ -4,6 +4,7 @@ import NepaliDate from "nepali-date-converter";
 import { FormulaView, type FormulaConfig, bsToAd, adToBsLabel, adToBsNp, adLabel, todayAd, parseBs } from "@/components/tools/formulaEngine";
 import { BS_MONTHS, BS_MONTHS_NP, WEEKDAYS_FULL_NP, groupAsian } from "@/lib/nepali";
 import type { RatesData } from "@/lib/rates";
+import MoreFormulaTool from "@/components/tools/formulaToolsMore";
 
 /* ---------- shared helpers ---------- */
 const DAY = 864e5;
@@ -1599,6 +1600,8 @@ const CONFIGS: Record<string, FormulaConfig> = {
 };
 
 export default function FormulaTool({ id, rates }: { id: string; rates?: RatesData }) {
+  // Calculators added in December 2026 ("x-" ids) live in formulaToolsMore.
+  if (id.startsWith("x-")) return <MoreFormulaTool id={id} rates={rates} />;
   const cfg = CONFIGS[id];
   if (!cfg) return null;
   return <FormulaView config={cfg} rates={rates} />;
