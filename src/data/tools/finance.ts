@@ -71,7 +71,7 @@ export const FINANCE_TOOLS: Tool[] = [
     h1Np: "आयकर क्यालकुलेटर",
     shortTitle: "Income Tax Calculator",
     description:
-      "Calculate Nepal income tax on salary with current Finance Act slabs, SSF (11%), CIT and provident-fund deductions. Free tax calculator for married and unmarried individual residents.",
+      "Calculate Nepal income tax on salary with current Finance Act slabs, SSF (11%), CIT and provident-fund deductions. Free tax calculator using the FY 2083/84 slabs for resident individuals.",
     category: "finance-tax-currency",
     keywords: [
       "income tax calculator nepal", "salary tax calculator nepal", "नेपाल को आयकर को दर",
@@ -80,7 +80,7 @@ export const FINANCE_TOOLS: Tool[] = [
     popular: true,
     componentKey: "incomeTax",
     renderAs: "tool",
-    lastUpdated: "2026-11-08",
+    lastUpdated: "2026-12-05",
     related: ["emi-calculator-nepal", "vat-calculator-nepal", "compound-interest-calculator"],
     content: {
       intro: [
@@ -88,7 +88,6 @@ export const FINANCE_TOOLS: Tool[] = [
         "The slab configuration is stored as editable data: the admin can update it every Finance Act so the tool reflects the current **fiscal year (Shrawan–Ashadh)** brackets. Always reconcile the final figure against your employer's TDS certificate.",
       ],
       steps: [
-        "Choose **Married** or **Unmarried** (different first-slab limits).",
         "Enter **monthly salary** (or switch to annual).",
         "Enter your **basic salary** so the 11% SSF share is computed correctly.",
         "Add optional **SSF / PF / CIT** amounts you contribute.",
@@ -96,19 +95,20 @@ export const FINANCE_TOOLS: Tool[] = [
       ],
       examples: [
         {
-          heading: "Illustration — unmarried, Rs 80,000 monthly (first-slab income only)",
+          heading: "Illustration — Rs 1,50,000 monthly, no SSF or CIT (FY 2083/84 slabs)",
           rows: [
-            ["Annual salary", "Rs 9,60,000", "Rs 80,000 × 12"],
-            ["First slab taxed", "Rs 6,00,000 × 1%", "Lower bracket"],
-            ["Rest taxed", "Rs 3,60,000 × 10%", "Second bracket"],
-            ["Estimated annual tax", "≈ Rs 42,000", "Roughly Rs 3,500/month (before SSF/CIT relief)"],
+            ["Annual salary", "Rs 18,00,000", "Rs 1,50,000 × 12"],
+            ["First slab taxed", "Rs 10,00,000 × 1%", "Rs 10,000"],
+            ["Second slab taxed", "Rs 5,00,000 × 10%", "Rs 50,000"],
+            ["Third slab taxed", "Rs 3,00,000 × 20%", "Rs 60,000"],
+            ["Estimated annual tax", "Rs 1,20,000", "Rs 10,000/month (before SSF/CIT relief)"],
           ],
         },
       ],
       faqs: [
         {
           q: "What are the income tax slabs in Nepal for the current fiscal year?",
-          a: "Slabs are shown inside the tool and are kept in editable data so they can be updated each Finance Act. For FY 2082/83 the unmarried first slab was Rs 6,00,000 at 1% (Rs 7,00,000 for married); confirm against the Inland Revenue Department (IRD) before filing.",
+          a: "Slabs are shown inside the tool and are kept in editable data so they can be updated each Finance Act. For FY 2083/84 there is one table for every resident individual: up to Rs 10 lakh 1%, Rs 10–15 lakh 10%, Rs 15–25 lakh 20%, Rs 25–40 lakh 27%, above Rs 40 lakh 29%. The separate married table was removed. Confirm against the Inland Revenue Department (IRD) before filing.",
         },
         {
           q: "How much is SSF contribution for employees in Nepal?",
@@ -116,7 +116,7 @@ export const FINANCE_TOOLS: Tool[] = [
         },
         {
           q: "How can I reduce my salary tax in Nepal?",
-          a: "Standard routes are SSF/PF, CIT membership (deductions capped monthly) and insurance premiums. This tool subtracts them up to the configured caps to show approximate relief.",
+          a: "Standard routes are SSF/PF, CIT membership (deductions capped monthly) and insurance premiums. Together SSF, PF and CIT relief is capped at Rs 5,00,000 or one-third of income, whichever is lower, and SSF contributors do not pay the 1% first-band tax. This tool applies those caps to show approximate relief.",
         },
       ],
     },

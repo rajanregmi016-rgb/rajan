@@ -145,7 +145,7 @@ export function SeeGpaTool() {
       <ResultCard items={[
         { label: "SEE GPA", value: out.avg.toFixed(2), sub: "NEB letter-grade average", emphasize: true },
         { label: "Subjects counted", value: toNpDigits(count), sub: "average of entered grade points" },
-        { label: "Letter grade", value: out.avg >= 3.6 ? "A" : out.avg >= 3.2 ? "A-ish" : out.avg >= 2.8 ? "B+" : out.avg >= 2 ? "B" : "C+", sub: "rough band" },
+        { label: "Letter grade", value: out.avg >= 3.6 ? "A+" : out.avg >= 3.2 ? "A" : out.avg >= 2.8 ? "B+" : out.avg >= 2.4 ? "B" : out.avg >= 2.0 ? "C+" : out.avg >= 1.6 ? "C" : "D", sub: "NEB GPA band" },
       ]} />
       <p className="mt-3 text-xs text-ink-400">
         GPA = average of your subjects' grade points (NEB letter-grade system). Optional-subject weighting rules vary by school — your official marksheet is final.

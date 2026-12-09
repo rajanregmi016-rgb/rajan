@@ -12,10 +12,11 @@ export function EmiTool() {
   const [years, setYears] = useState("20");
   const r = useMemo(() => {
     const P = Number(amount), annual = Number(rate), n = Math.max(1, Math.round(Number(years) * 12));
-    if (!P || P <= 0 || !annual || annual <= 0 || !Number.isFinite(n)) return null;
+    if (!P || P <= 0 || !annual || annual <= 0 || !(Number(years) > 0) || !Number.isFinite(n)) return null;
     const mr = annual / 12 / 100;
     const factor = Math.pow(1 + mr, n);
     const emi = (P * mr * factor) / (factor - 1);
+    if (!Number.isFinite(emi)) return null;
     const total = emi * n;
     const schedule = [
       { i: 1, interest: P * mr, principal: emi - P * mr },
@@ -84,35 +85,46 @@ export function IncomeTaxTool({ rates: config }: { rates: RatesData }) {
   const [basic, setBasic] = useState("45000");
   const [cit, setCit] = useState("5000");
   const [ssfUse, setSsfUse] = useState(true);
+  const sameSlabs = JSON.stringify(config.tax.slabs.married) === JSON.stringify(config.tax.slabs.unmarried);
 
   const out = useMemo(() => {
-    const salary = Number(monthly) * 12;
-    const basicAnnual = (Number(basic) || 0) * 12;
+    const num = (x: string) => { const n = Number(x); return Number.isFinite(n) && n > 0 ? n : 0; };
+    const salary = num(monthly) * 12;
+    const basicAnnual = num(basic) * 12;
     const slabs = config.tax.slabs[married] ?? config.tax.slabs.unmarried;
-    const ssf = ssfUse ? Math.min(basicAnnual * (config.tax.ssfPercent / 100), config.tax.ssfMonthlyCap * 12 * (config.tax.ssfPercent / 100)) : 0;
-    const citUsed = Math.min(Number(cit) * 12, config.tax.citMonthlyCap * 12);
-    const taxable = Math.max(0, salary - ssf - citUsed);
+    const ssf = ssfUse ? basicAnnual * (config.tax.ssfPercent / 100) : 0;
+    const citAnnual = Math.min(num(cit) * 12, config.tax.citMonthlyCap * 12);
+    // Retirement deduction (SSF + PF + CIT) is capped at the lowest of the
+    // actual contribution, the annual ceiling and one-third of income.
+    const cap = Math.min(config.tax.retirementCapAnnual ?? 500000, salary / 3);
+    const relief = Math.min(ssf + citAnnual, cap);
+    const taxable = Math.max(0, salary - relief);
     let remaining = taxable;
     let prev = 0;
     const rows: Array<{ upto: string; rate: number; amount: number }> = [];
-    for (const slab of slabs) {
+    slabs.forEach((slab, idx) => {
+      if (remaining <= 0) return;
       const span = slab.upto - prev;
       const within = Math.max(0, Math.min(span, remaining));
+      // The 1% first band is social security tax, not charged to SSF contributors.
+      const rate = idx === 0 && ssfUse ? 0 : slab.rate;
       rows.push({
         upto: slab.upto >= 999999999 ? "∞ (above last slab)" : fmt(slab.upto),
-        rate: slab.rate,
-        amount: within * slab.rate,
+        rate,
+        amount: within * rate,
       });
       remaining -= within;
       prev = slab.upto;
-      if (remaining <= 0) break;
-    }
+    });
     const tax = rows.reduce((a, b) => a + b.amount, 0);
-    return { salary, ssf, citUsed, taxable, rows, tax, monthly: tax / 12 };
+    return { salary, relief, taxable, rows, tax, monthly: tax / 12 };
   }, [married, monthly, basic, cit, ssfUse, config]);
 
   return (
     <ToolShell>
+      {sameSlabs ? (
+        <p className="text-xs text-ink-500">{config.tax.fiscalYear}: one tax table for every resident individual (married or unmarried).</p>
+      ) : (
       <div className="flex gap-2">
         {(Object.keys(config.tax.slabs) as Array<"unmarried" | "married">).map((k) => (
           <button key={k} onClick={() => setMarried(k)}
@@ -122,6 +134,7 @@ export function IncomeTaxTool({ rates: config }: { rates: RatesData }) {
           </button>
         ))}
       </div>
+      )}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Field label="Monthly salary (gross, रु)">
           <Num value={monthly} onChange={setMonthly} min={0} />
@@ -134,7 +147,7 @@ export function IncomeTaxTool({ rates: config }: { rates: RatesData }) {
         </Field>
         <label className="flex items-end gap-2 pb-2 text-sm">
           <input type="checkbox" checked={ssfUse} onChange={(e) => setSsfUse(e.target.checked)} className="h-4 w-4 accent-brand-600" />
-          <span className="text-ink-600 dark:text-ink-300">SSF 11% of basic (employee share)</span>
+          <span className="text-ink-600 dark:text-ink-300">I contribute to SSF (11% of basic; no 1% first-band tax)</span>
         </label>
       </div>
       {out && (
@@ -143,7 +156,7 @@ export function IncomeTaxTool({ rates: config }: { rates: RatesData }) {
             { label: "Estimated annual tax", value: fmt(out.tax), sub: "वार्षिक अनुमानित कर", emphasize: true },
             { label: "Monthly TDS estimate", value: fmt(out.monthly), sub: "मासिक (टिडिएस अनुमान)" },
             { label: "Taxable income", value: fmt(out.taxable), sub: "करयोग्य आम्दानी" },
-            { label: "SSF / CIT used", value: fmt(out.ssf + out.citUsed), sub: "tax-relief routes" },
+            { label: "SSF / CIT used", value: fmt(out.relief), sub: "tax-relief routes" },
           ]} />
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[380px] text-sm">
@@ -156,7 +169,7 @@ export function IncomeTaxTool({ rates: config }: { rates: RatesData }) {
                 </tr>
               </thead>
               <tbody>
-                {out.rows.filter((r2) => r2.amount > 0 || r2.rate > 0).map((r2, idx) => (
+                {out.rows.map((r2, idx) => (
                   <tr key={idx} className="border-t border-ink-100 dark:border-ink-800">
                     <td className="py-1.5">{r2.upto}</td>
                     <td className="py-1.5">{(r2.rate * 100).toFixed(1)}%</td>
@@ -166,7 +179,7 @@ export function IncomeTaxTool({ rates: config }: { rates: RatesData }) {
               </tbody>
             </table>
             <p className="mt-2 text-xs text-ink-400">
-              FY configured: {config.tax.fiscalYear}. Verify with the latest Finance Act / IRD before filing.
+              FY configured: {config.tax.fiscalYear}. SSF + CIT relief is capped at Rs 5,00,000 or one-third of income, whichever is lower. Verify with the latest Finance Act / IRD before filing.
             </p>
           </div>
         </>
@@ -279,7 +292,7 @@ export function UsdNprTool({ rates }: { rates: RatesData }) {
         ))}
       </div>
       <p className="mt-3 text-xs text-ink-400">
-        {official ? `Nepal Rastra Bank official rate for ${rates.forex.updated}: Rs ${groupAsian(fallback)} per USD (midpoint of buy and sell). Updated automatically every hour.` : err || !live ? `Reference rate Rs ${groupAsian(fallback)} per USD.` : `Live indicative rate RS ${groupAsian(live)} per USD. Official transactions use NRB's daily rate.`}
+        {official ? `Nepal Rastra Bank official rate for ${rates.forex.updated}: Rs ${groupAsian(fallback)} per USD (midpoint of buy and sell). Updated automatically every hour.` : err || !live ? `Reference rate Rs ${groupAsian(fallback)} per USD.` : `Live indicative rate Rs ${groupAsian(live)} per USD. Official transactions use NRB's daily rate.`}
       </p>
     </ToolShell>
   );
@@ -300,20 +313,16 @@ export function CompoundTool() {
       const per = [{ label: "Yearly", n: 1 }, { label: "Half-yearly", n: 2 }, { label: "Quarterly", n: 4 }, { label: "Monthly", n: 12 }].find((x) => x.n === freq)!;
       void per;
       const fv = P * Math.pow(1 + r / 100 / freq, freq * t);
+      if (!Number.isFinite(fv)) return null;
       return { fv: [fv], interest: [fv - P], total: P, years: Math.round(t) };
     }
-    const monthlyRate = r / 100;
-    const months = t * 12;
-    const series: number[] = [];
-    const bal: number[] = [];
+    // Monthly deposit, compounded monthly. Use whole months so part-years
+    // (e.g. 2.5 years) and terms under a year still give a result.
+    const months = Math.max(1, Math.round(t * 12));
     let v = 0;
-    const nComp = 12;
-    for (let m = 1; m <= months; m++) {
-      v = (v) * (1 + monthlyRate / nComp) + P;
-      const yearsNow = Math.floor(m / 12);
-      if (m % 12 === 0) { bal.push(v); series.push(v - P * (m / 12)); }
-    }
-    return { bal, interest: series, total: P * months, years: Math.round(t), fv: bal };
+    for (let m = 1; m <= months; m++) v = v * (1 + r / 100 / 12) + P;
+    if (!Number.isFinite(v)) return null;
+    return { total: P * months, years: Math.round(t), fv: [v] };
   }, [mode, principal, rate, years, freq]);
 
   return (

@@ -16,6 +16,7 @@ import {
   TolaTool, WordCountTool, BillSplitTool, FuelCostTool, NebGpaTool, CurrencyTool,
 } from "@/components/tools/extraTools";
 import FormulaTool from "@/components/tools/formulaTools";
+import ClientOnly from "@/components/tools/ClientOnly";
 import type { RatesData } from "@/lib/rates";
 import type { ToolComponentKey } from "@/lib/tools";
 
@@ -55,13 +56,31 @@ export const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolProps>> = {
   currency: CurrencyTool,
 };
 
+/**
+ * Tools whose first screen depends on today's date. Pages are built ahead of
+ * time, so these render in the browser only (otherwise the build-day date is
+ * baked into the page and React throws a hydration error on later days).
+ */
+const DATE_DEPENDENT = new Set([
+  "bs2ad", "ad2bs", "calendar", "age", "dateDiff", "time",
+  "f:today", "f:lokSewaAge", "f:fiscalYear", "f:monthDays", "f:addDays", "f:dayFinder",
+  "f:countdown", "f:retirement", "f:dueDate", "f:lpg", "f:periodOvulation",
+]);
+
 /** Resolve a tool's component; "f:<id>" keys render the shared calculator engine. */
 export function getToolComponent(key: ToolComponentKey): React.ComponentType<ToolProps> {
+  let Comp: React.ComponentType<ToolProps>;
   if (key.startsWith("f:")) {
     const id = key.slice(2);
     const Formula = ({ rates }: ToolProps) => <FormulaTool id={id} rates={rates} />;
     Formula.displayName = `Formula(${id})`;
-    return Formula;
+    Comp = Formula;
+  } else {
+    Comp = TOOL_COMPONENTS[key];
   }
-  return TOOL_COMPONENTS[key];
+  if (!Comp || !DATE_DEPENDENT.has(key)) return Comp;
+  const Inner = Comp;
+  const Deferred = (props: ToolProps) => <ClientOnly><Inner {...props} /></ClientOnly>;
+  Deferred.displayName = `ClientOnly(${key})`;
+  return Deferred;
 }

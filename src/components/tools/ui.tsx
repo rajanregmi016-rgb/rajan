@@ -21,7 +21,7 @@ export function ResultCard({ items }: { items: Array<{ label: string; value: str
           className={`rounded-2xl p-4 sm:p-5 ${it.emphasize ? "bg-navy-950 text-white shadow-lift ring-1 ring-navy-800" : "border border-ink-200 bg-ink-50 dark:border-ink-800 dark:bg-ink-800/40"}`}
         >
           <div className={`text-xs font-semibold uppercase tracking-wide ${it.emphasize ? "text-saffron-300" : "text-ink-500"}`}>{it.label}</div>
-          <div className={`tnum mt-1 truncate font-display text-xl font-extrabold sm:text-2xl ${it.emphasize ? "text-white" : "text-ink-900 dark:text-ink-100"}`} title={it.value}>
+          <div className={`tnum mt-1 font-display font-extrabold ${it.value.length > 28 ? "whitespace-pre-wrap break-words text-lg leading-snug sm:text-xl" : "truncate text-xl sm:text-2xl"} ${it.emphasize ? "text-white" : "text-ink-900 dark:text-ink-100"}`} title={it.value}>
             {it.value}
           </div>
           {it.sub && <div className={`devanagari mt-0.5 text-[13px] ${it.emphasize ? "text-navy-200" : "text-ink-500"}`}>{it.sub}</div>}

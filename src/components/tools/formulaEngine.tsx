@@ -102,7 +102,15 @@ export function FormulaView({ config, rates }: { config: FormulaConfig; rates?: 
   const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(config.fields.map((f) => [f.k, initial(f)])));
   const set = (k: string, val: string) => setV((o) => ({ ...o, [k]: val }));
   const res = useMemo(() => {
-    try { return config.compute(v, rates); } catch { return { error: "Please check your inputs." } as Result; }
+    try {
+      const out = config.compute(v, rates);
+      // Very large or impossible inputs can overflow a formula; show a clear
+      // message instead of "NaN" or "Infinity" in the result cards.
+      if (out && "items" in out && out.items.some((it) => /\bNaN\b|Infinity/.test(`${it.value} ${it.sub ?? ""}`))) {
+        return { error: "These numbers are too large or don't work together. Please check your inputs." } as Result;
+      }
+      return out;
+    } catch { return { error: "Please check your inputs." } as Result; }
   }, [v, config, rates]);
   const cols = config.cols ?? 2;
   const grid = cols === 1 ? "" : cols === 3 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2";
